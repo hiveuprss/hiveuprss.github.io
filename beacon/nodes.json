@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "checked_at": "2026-12-09T02:14:42.344Z",
+  "checked_at": "2026-12-09T14:56:45.021Z",
   "source": "hiveuprss.github.io/beacon",
   "recommend": {
     "hive": "https://api.hive.blog",
@@ -10,114 +10,114 @@
     {
       "url": "https://api.hive.blog",
       "ok": true,
-      "ms": 271,
-      "head": 112360816,
-      "err": null
-    },
-    {
-      "url": "https://rpc.mahdiyari.info",
-      "ok": true,
-      "ms": 468,
-      "head": 112360816,
+      "ms": 145,
+      "head": 112376013,
       "err": null
     },
     {
       "url": "https://api.deathwing.me",
       "ok": true,
-      "ms": 581,
-      "head": 112360816,
+      "ms": 225,
+      "head": 112376014,
+      "err": null
+    },
+    {
+      "url": "https://rpc.mahdiyari.info",
+      "ok": true,
+      "ms": 355,
+      "head": 112376013,
       "err": null
     },
     {
       "url": "https://api.syncad.com",
       "ok": true,
-      "ms": 710,
-      "head": 112360816,
+      "ms": 384,
+      "head": 112376014,
       "err": null
     },
     {
       "url": "https://techcoderx.com",
       "ok": true,
-      "ms": 714,
-      "head": 112360816,
-      "err": null
-    },
-    {
-      "url": "https://hive.roelandp.nl",
-      "ok": true,
-      "ms": 720,
-      "head": 112360816,
-      "err": null
-    },
-    {
-      "url": "https://api.openhive.network",
-      "ok": true,
-      "ms": 904,
-      "head": 112360816,
+      "ms": 486,
+      "head": 112376013,
       "err": null
     },
     {
       "url": "https://hiveapi.actifit.io",
       "ok": true,
-      "ms": 983,
-      "head": 112360816,
-      "err": null
-    },
-    {
-      "url": "https://api.c0ff33a.uk",
-      "ok": true,
-      "ms": 1179,
-      "head": 112360816,
+      "ms": 487,
+      "head": 112376014,
       "err": null
     },
     {
       "url": "https://hive.atexoras.com:2096",
       "ok": true,
-      "ms": 1449,
-      "head": 112360816,
+      "ms": 487,
+      "head": 112376014,
+      "err": null
+    },
+    {
+      "url": "https://api.openhive.network",
+      "ok": true,
+      "ms": 627,
+      "head": 112376014,
+      "err": null
+    },
+    {
+      "url": "https://api.c0ff33a.uk",
+      "ok": true,
+      "ms": 773,
+      "head": 112376014,
       "err": null
     },
     {
       "url": "https://hapi.ecency.com",
       "ok": false,
-      "ms": 318,
+      "ms": 115,
       "head": null,
       "err": "ENOTFOUND"
     },
     {
+      "url": "https://hive.roelandp.nl",
+      "ok": false,
+      "ms": 459,
+      "head": null,
+      "err": "http 500"
+    },
+    {
       "url": "https://api.pharesim.me",
       "ok": false,
-      "ms": 611,
+      "ms": 473,
       "head": null,
       "err": "ENOTFOUND"
     },
     {
       "url": "https://rpc.ecency.com",
       "ok": false,
-      "ms": 751,
+      "ms": 541,
       "head": null,
       "err": "ENOTFOUND"
     },
     {
       "url": "https://rpc.ausbit.dev",
       "ok": false,
-      "ms": 775,
+      "ms": 564,
       "head": null,
       "err": "ENOTFOUND"
     },
     {
-      "url": "https://api.hive.blue",
-      "ok": false,
-      "ms": 839,
-      "head": null,
-      "err": "ECONNRESET"
-    },
-    {
       "url": "https://hived.emre.sh",
       "ok": false,
-      "ms": 1210,
+      "ms": 703,
       "head": null,
       "err": "ERR_TLS_CERT_ALTNAME_INVALID"
+    },
+    {
+      "url": "https://api.hive.blue",
+      "ok": false,
+      "ms": 951,
+      "head": null,
+      "err": "ECONNRESET"
     },
     {
       "url": "https://hive-api.arcange.eu",
@@ -136,7 +136,7 @@
     {
       "url": "https://anyx.io",
       "ok": false,
-      "ms": 8002,
+      "ms": 8001,
       "head": null,
       "err": "timeout"
     }
@@ -145,105 +145,105 @@
     {
       "url": "https://engine.hive.pizza",
       "ok": true,
-      "ms": 871,
-      "head": 65274958,
-      "hive_ref": 112360814,
-      "err": null
-    },
-    {
-      "url": "https://herpc.actifit.io",
-      "ok": true,
-      "ms": 1062,
-      "head": 65274958,
-      "hive_ref": 112360814,
+      "ms": 510,
+      "head": 65289946,
+      "hive_ref": 112376012,
       "err": null
     },
     {
       "url": "https://enginerpc.com",
       "ok": true,
-      "ms": 1156,
-      "head": 65274958,
-      "hive_ref": 112360814,
+      "ms": 637,
+      "head": 65289946,
+      "hive_ref": 112376012,
       "err": null
     },
     {
-      "url": "https://herpc.dtools.dev",
+      "url": "https://herpc.actifit.io",
       "ok": true,
-      "ms": 1207,
-      "head": 65274958,
-      "hive_ref": 112360814,
-      "err": null
-    },
-    {
-      "url": "https://api.hive-engine.com/rpc/",
-      "ok": true,
-      "ms": 1225,
-      "head": 65274958,
-      "hive_ref": 112360814,
-      "err": null
-    },
-    {
-      "url": "https://he.c0ff33a.uk",
-      "ok": true,
-      "ms": 1245,
-      "head": 65274958,
-      "hive_ref": 112360814,
+      "ms": 770,
+      "head": 65289946,
+      "hive_ref": 112376012,
       "err": null
     },
     {
       "url": "https://api2.hive-engine.com/rpc/",
       "ok": true,
-      "ms": 1283,
-      "head": 65274958,
-      "hive_ref": 112360814,
+      "ms": 814,
+      "head": 65289945,
+      "hive_ref": 112376011,
       "err": null
     },
     {
-      "url": "https://herpc.filoz.info",
+      "url": "https://api.hive-engine.com/rpc/",
       "ok": true,
-      "ms": 1313,
-      "head": 65274958,
-      "hive_ref": 112360814,
-      "err": null
-    },
-    {
-      "url": "https://herpc.liotes.com",
-      "ok": true,
-      "ms": 1375,
-      "head": 65274958,
-      "hive_ref": 112360814,
-      "err": null
-    },
-    {
-      "url": "https://api.primersion.com",
-      "ok": true,
-      "ms": 1442,
-      "head": 65274958,
-      "hive_ref": 112360814,
+      "ms": 822,
+      "head": 65289946,
+      "hive_ref": 112376012,
       "err": null
     },
     {
       "url": "https://herpc.kanibot.com",
       "ok": true,
-      "ms": 1464,
-      "head": 65274958,
-      "hive_ref": 112360814,
+      "ms": 822,
+      "head": 65289946,
+      "hive_ref": 112376012,
+      "err": null
+    },
+    {
+      "url": "https://herpc.dtools.dev",
+      "ok": true,
+      "ms": 824,
+      "head": 65289946,
+      "hive_ref": 112376012,
+      "err": null
+    },
+    {
+      "url": "https://herpc.filoz.info",
+      "ok": true,
+      "ms": 884,
+      "head": 65289939,
+      "hive_ref": 112376005,
+      "err": null
+    },
+    {
+      "url": "https://herpc.liotes.com",
+      "ok": true,
+      "ms": 954,
+      "head": 65289945,
+      "hive_ref": 112376011,
+      "err": null
+    },
+    {
+      "url": "https://he.c0ff33a.uk",
+      "ok": true,
+      "ms": 986,
+      "head": 65289946,
+      "hive_ref": 112376012,
       "err": null
     },
     {
       "url": "https://heapi.c0ff33a.uk",
       "ok": true,
-      "ms": 1599,
-      "head": 65274958,
-      "hive_ref": 112360814,
+      "ms": 1025,
+      "head": 65289946,
+      "hive_ref": 112376012,
+      "err": null
+    },
+    {
+      "url": "https://api.primersion.com",
+      "ok": true,
+      "ms": 1162,
+      "head": 65289946,
+      "hive_ref": 112376012,
       "err": null
     },
     {
       "url": "https://he.atexoras.com:2083",
       "ok": true,
-      "ms": 1722,
-      "head": 65274959,
-      "hive_ref": 112360815,
+      "ms": 2717,
+      "head": 65289946,
+      "hive_ref": 112376012,
       "err": null
     }
   ]
