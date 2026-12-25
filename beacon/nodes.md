@@ -1,6 +1,6 @@
 # Hive Node Beacon
 
-Checked at **2026-12-25T01:27:10.447Z**  
+Checked at **2026-12-25T08:02:42.922Z**  
 Source: `hiveuprss.github.io/beacon`  
 Schema: `1`
 
@@ -10,8 +10,8 @@ Machine-readable copy: [nodes.json](./nodes.json)
 
 | chain | url |
 | --- | --- |
-| hive | https://api.syncad.com |
-| engine | https://herpc.actifit.io |
+| hive | https://api.hive.blog |
+| engine | https://enginerpc.com |
 
 Healthy nodes are listed first, then by ascending `ms`.
 
@@ -19,40 +19,40 @@ Healthy nodes are listed first, then by ascending `ms`.
 
 | ok | ms | head | url | err |
 | --- | --- | --- | --- | --- |
-| true | 391 | 112819467 | https://api.syncad.com | — |
-| true | 400 | 112819467 | https://rpc.mahdiyari.info | — |
-| true | 454 | 112819467 | https://api.hive.blog | — |
-| true | 524 | 112819467 | https://techcoderx.com | — |
-| true | 644 | 112819467 | https://hive.atexoras.com:2096 | — |
-| true | 756 | 112819467 | https://api.openhive.network | — |
-| true | 804 | 112819467 | https://hiveapi.actifit.io | — |
-| true | 996 | 112819467 | https://api.c0ff33a.uk | — |
-| false | 222 | — | https://hapi.ecency.com | ENOTFOUND |
-| false | 315 | — | https://api.pharesim.me | ENOTFOUND |
-| false | 361 | — | https://api.deathwing.me | http 500 |
-| false | 382 | — | https://rpc.ecency.com | ENOTFOUND |
-| false | 428 | — | https://hive.roelandp.nl | http 500 |
-| false | 466 | — | https://rpc.ausbit.dev | ENOTFOUND |
-| false | 576 | — | https://hived.emre.sh | ERR_TLS_CERT_ALTNAME_INVALID |
-| false | 656 | — | https://api.hive.blue | ECONNRESET |
-| false | 8001 | — | https://anyx.io | timeout |
-| false | 8001 | — | https://hive-api.arcange.eu | timeout |
-| false | 8001 | — | https://hive-api.3speak.tv | timeout |
+| true | 204 | 112827358 | https://api.hive.blog | — |
+| true | 282 | 112827358 | https://api.deathwing.me | — |
+| true | 313 | 112827358 | https://rpc.mahdiyari.info | — |
+| true | 344 | 112827358 | https://api.syncad.com | — |
+| true | 473 | 112827358 | https://techcoderx.com | — |
+| true | 676 | 112827358 | https://hiveapi.actifit.io | — |
+| true | 716 | 112827358 | https://api.openhive.network | — |
+| true | 799 | 112827358 | https://api.c0ff33a.uk | — |
+| true | 812 | 112827358 | https://hive.roelandp.nl | — |
+| true | 1100 | 112827358 | https://hive.atexoras.com:2096 | — |
+| false | 184 | — | https://hapi.ecency.com | ENOTFOUND |
+| false | 433 | — | https://api.pharesim.me | ENOTFOUND |
+| false | 437 | — | https://rpc.ecency.com | ENOTFOUND |
+| false | 450 | — | https://rpc.ausbit.dev | ENOTFOUND |
+| false | 1029 | — | https://hived.emre.sh | ERR_TLS_CERT_ALTNAME_INVALID |
+| false | 1046 | — | https://api.hive.blue | ECONNRESET |
+| false | 7999 | — | https://hive-api.arcange.eu | timeout |
+| false | 8000 | — | https://anyx.io | timeout |
+| false | 8000 | — | https://hive-api.3speak.tv | timeout |
 
 ## Hive Engine
 
 | ok | ms | head | hive_ref | url | err |
 | --- | --- | --- | --- | --- | --- |
-| true | 772 | 65718029 | 112819465 | https://herpc.actifit.io | — |
-| true | 848 | 65718030 | 112819466 | https://engine.hive.pizza | — |
-| true | 852 | 65718029 | 112819465 | https://api.primersion.com | — |
-| true | 862 | 65718030 | 112819466 | https://he.c0ff33a.uk | — |
-| true | 1041 | 65718029 | 112819465 | https://enginerpc.com | — |
-| true | 1047 | 65718028 | 112819464 | https://herpc.filoz.info | — |
-| true | 1076 | 65718029 | 112819465 | https://api.hive-engine.com/rpc/ | — |
-| true | 1124 | 65718030 | 112819466 | https://he.atexoras.com:2083 | — |
-| true | 1165 | 65718030 | 112819466 | https://heapi.c0ff33a.uk | — |
-| true | 1178 | 65718029 | 112819465 | https://herpc.liotes.com | — |
-| true | 1179 | 65718030 | 112819466 | https://herpc.kanibot.com | — |
-| true | 1199 | 65718029 | 112819465 | https://herpc.dtools.dev | — |
-| false | 1082 | — | — | https://api2.hive-engine.com/rpc/ | http 502 |
+| true | 606 | 65724907 | 112827356 | https://enginerpc.com | — |
+| true | 696 | 65724907 | 112827356 | https://herpc.actifit.io | — |
+| true | 702 | 65724907 | 112827356 | https://herpc.dtools.dev | — |
+| true | 828 | 65724907 | 112827356 | https://api.hive-engine.com/rpc/ | — |
+| true | 830 | 65724907 | 112827356 | https://engine.hive.pizza | — |
+| true | 921 | 65724907 | 112827356 | https://herpc.filoz.info | — |
+| true | 934 | 65724907 | 112827356 | https://he.atexoras.com:2083 | — |
+| true | 966 | 65724907 | 112827356 | https://herpc.liotes.com | — |
+| true | 1012 | 65724907 | 112827356 | https://api.primersion.com | — |
+| true | 1052 | 65724907 | 112827356 | https://heapi.c0ff33a.uk | — |
+| true | 1092 | 65724907 | 112827356 | https://he.c0ff33a.uk | — |
+| false | 862 | — | — | https://api2.hive-engine.com/rpc/ | http 502 |
+| false | 873 | — | — | https://herpc.kanibot.com | http 502 |
