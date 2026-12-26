@@ -1,6 +1,6 @@
 # Hive Node Beacon
 
-Checked at **2026-12-26T01:14:24.442Z**  
+Checked at **2026-12-26T07:19:27.894Z**  
 Source: `hiveuprss.github.io/beacon`  
 Schema: `1`
 
@@ -10,7 +10,7 @@ Machine-readable copy: [nodes.json](./nodes.json)
 
 | chain | url |
 | --- | --- |
-| hive | https://api.hive.blog |
+| hive | https://api.syncad.com |
 | engine | https://engine.hive.pizza |
 
 Healthy nodes are listed first, then by ascending `ms`.
@@ -19,40 +19,40 @@ Healthy nodes are listed first, then by ascending `ms`.
 
 | ok | ms | head | url | err |
 | --- | --- | --- | --- | --- |
-| true | 147 | 112847943 | https://api.hive.blog | — |
-| true | 166 | 112847943 | https://api.syncad.com | — |
-| true | 235 | 112847943 | https://api.deathwing.me | — |
-| true | 262 | 112847943 | https://rpc.mahdiyari.info | — |
-| true | 467 | 112847943 | https://techcoderx.com | — |
-| true | 543 | 112847943 | https://hiveapi.actifit.io | — |
-| true | 604 | 112847943 | https://api.openhive.network | — |
-| true | 641 | 112847943 | https://api.c0ff33a.uk | — |
-| true | 693 | 112847943 | https://hive.roelandp.nl | — |
-| true | 1231 | 112847943 | https://hive.atexoras.com:2096 | — |
-| false | 171 | — | https://hapi.ecency.com | ENOTFOUND |
-| false | 301 | — | https://api.pharesim.me | ENOTFOUND |
-| false | 394 | — | https://rpc.ecency.com | ENOTFOUND |
-| false | 396 | — | https://rpc.ausbit.dev | ENOTFOUND |
-| false | 625 | — | https://api.hive.blue | ECONNRESET |
-| false | 715 | — | https://hived.emre.sh | ERR_TLS_CERT_ALTNAME_INVALID |
-| false | 7999 | — | https://hive-api.arcange.eu | timeout |
+| true | 116 | 112855225 | https://api.syncad.com | — |
+| true | 161 | 112855225 | https://api.hive.blog | — |
+| true | 287 | 112855225 | https://rpc.mahdiyari.info | — |
+| true | 377 | 112855225 | https://api.openhive.network | — |
+| true | 506 | 112855225 | https://techcoderx.com | — |
+| true | 593 | 112855225 | https://hiveapi.actifit.io | — |
+| true | 680 | 112855225 | https://api.c0ff33a.uk | — |
+| true | 749 | 112855225 | https://hive.roelandp.nl | — |
+| true | 1288 | 112855225 | https://hive.atexoras.com:2096 | — |
+| true | 1756 | 112855226 | https://api.deathwing.me | — |
+| false | 175 | — | https://hapi.ecency.com | ENOTFOUND |
+| false | 334 | — | https://api.pharesim.me | ENOTFOUND |
+| false | 430 | — | https://rpc.ecency.com | ENOTFOUND |
+| false | 481 | — | https://rpc.ausbit.dev | ENOTFOUND |
+| false | 732 | — | https://hived.emre.sh | ERR_TLS_CERT_ALTNAME_INVALID |
+| false | 733 | — | https://api.hive.blue | ECONNRESET |
+| false | 8000 | — | https://anyx.io | timeout |
 | false | 8000 | — | https://hive-api.3speak.tv | timeout |
-| false | 8001 | — | https://anyx.io | timeout |
+| false | 8001 | — | https://hive-api.arcange.eu | timeout |
 
 ## Hive Engine
 
 | ok | ms | head | hive_ref | url | err |
 | --- | --- | --- | --- | --- | --- |
-| true | 467 | 65742333 | 112847940 | https://engine.hive.pizza | — |
-| true | 533 | 65742333 | 112847940 | https://enginerpc.com | — |
-| true | 567 | 65742333 | 112847940 | https://api.primersion.com | — |
-| true | 613 | 65742333 | 112847940 | https://herpc.dtools.dev | — |
-| true | 647 | 65742333 | 112847940 | https://herpc.actifit.io | — |
-| true | 745 | 65742333 | 112847940 | https://api.hive-engine.com/rpc/ | — |
-| true | 766 | 65742333 | 112847940 | https://he.c0ff33a.uk | — |
-| true | 785 | 65742333 | 112847940 | https://herpc.filoz.info | — |
-| true | 794 | 65742333 | 112847940 | https://heapi.c0ff33a.uk | — |
-| true | 835 | 65742333 | 112847940 | https://herpc.liotes.com | — |
-| true | 1418 | 65742333 | 112847940 | https://he.atexoras.com:2083 | — |
-| false | 724 | — | — | https://api2.hive-engine.com/rpc/ | http 502 |
-| false | 943 | — | — | https://herpc.kanibot.com | http 502 |
+| true | 363 | 65747814 | 112855223 | https://engine.hive.pizza | — |
+| true | 550 | 65747814 | 112855223 | https://enginerpc.com | — |
+| true | 569 | 65747814 | 112855223 | https://herpc.actifit.io | — |
+| true | 599 | 65747814 | 112855223 | https://he.c0ff33a.uk | — |
+| true | 625 | 65747814 | 112855223 | https://api.primersion.com | — |
+| true | 694 | 65747814 | 112855223 | https://herpc.dtools.dev | — |
+| true | 737 | 65747814 | 112855223 | https://heapi.c0ff33a.uk | — |
+| true | 752 | 65747814 | 112855223 | https://api.hive-engine.com/rpc/ | — |
+| true | 828 | 65747814 | 112855223 | https://herpc.filoz.info | — |
+| true | 872 | 65747814 | 112855223 | https://herpc.liotes.com | — |
+| true | 1321 | 65747814 | 112855223 | https://he.atexoras.com:2083 | — |
+| false | 613 | — | — | https://herpc.kanibot.com | http 502 |
+| false | 802 | — | — | https://api2.hive-engine.com/rpc/ | http 502 |
