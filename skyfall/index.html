@@ -1155,6 +1155,11 @@
               return fetchBlock(base, num);
             });
             if (historyErrors.length) throw historyErrors[0];
+            if (batch.some(function (num) {
+              var fetched = cache.get(num);
+              var fetchedTime = fetched ? parseUtc(fetched.timestamp) : null;
+              return fetchedTime && fetchedTime.getTime() < Date.now() - WINDOW_MS;
+            })) covered = true;
             if (lastGood) renderActivity(lastGood.latest ? lastGood.latest.blockNumber : latestNum);
           }
           if (covered) break;
