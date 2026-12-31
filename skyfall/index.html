@@ -33,6 +33,8 @@
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       line-height: 1.4;
       min-height: 100%;
+      overflow-x: hidden;
+      max-width: 100%;
     }
 
     body { padding: 10px 16px 10px; }
@@ -40,6 +42,7 @@
     .wrap {
       max-width: 1280px;
       margin: 0 auto;
+      min-width: 0;
     }
 
     header {
@@ -89,6 +92,7 @@
       border-radius: 10px;
       padding: 10px 12px;
       margin-bottom: 12px;
+      overflow-wrap: anywhere;
     }
 
     .banner.show { display: block; }
@@ -119,13 +123,25 @@
       color: var(--muted);
       font-weight: 650;
       margin-bottom: 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .sec-load {
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 500;
+      text-transform: none;
+      letter-spacing: 0;
     }
 
     .status-card {
       grid-column: 1 / -1;
       display: grid;
-      grid-template-columns: auto 1fr auto;
-      gap: 14px 18px;
+      grid-template-columns: auto auto 1fr auto;
+      gap: 10px 14px;
       align-items: center;
     }
 
@@ -136,6 +152,12 @@
       background: var(--stale);
       box-shadow: 0 0 0 6px rgba(139, 149, 167, 0.18);
       flex-shrink: 0;
+    }
+
+    .spark {
+      width: 72px;
+      height: 28px;
+      display: block;
     }
 
     .status-card.ok .light { background: var(--ok); box-shadow: 0 0 0 6px rgba(61, 206, 122, 0.18); }
@@ -169,6 +191,13 @@
 
     .kv .k { color: var(--muted); font-size: 0.78rem; }
     .kv .v { font-weight: 650; font-variant-numeric: tabular-nums; word-break: break-word; }
+
+    .table-scroll {
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      max-width: 100%;
+      min-width: 0;
+    }
 
     table {
       width: 100%;
@@ -221,6 +250,8 @@
       gap: 14px;
     }
 
+    .agree-card { grid-column: 1 / -1; }
+
     .chart {
       display: flex;
       align-items: flex-end;
@@ -246,6 +277,8 @@
       border-radius: 4px 4px 0 0;
       min-height: 2px;
     }
+
+    .bar.failish { background: var(--fail); }
 
     .bar-label {
       color: var(--muted);
@@ -284,6 +317,38 @@
 
     button:hover { border-color: var(--accent); }
     button:disabled { opacity: 0.6; cursor: default; }
+
+    .expand-btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 4px 10px;
+      font-variant-numeric: tabular-nums;
+      font-weight: 650;
+    }
+
+    .expand-btn[aria-expanded="true"] { border-color: var(--accent); }
+
+    tr.detail td {
+      background: var(--card-2);
+      padding: 8px 10px;
+    }
+
+    .tx-list { list-style: none; }
+    .tx-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.84rem;
+    }
+    .tx-list li:last-child { border-bottom: 0; }
+    .tx-meta { color: var(--muted); overflow-wrap: anywhere; }
+    .tx-ok { color: var(--ok); font-weight: 650; }
+    .tx-bad { color: var(--fail); font-weight: 650; }
+    .tx-list a { color: var(--accent); min-height: 44px; display: inline-flex; align-items: center; }
+
+    .st-ok { color: var(--ok); font-weight: 650; }
+    .st-warn { color: var(--warn); font-weight: 650; }
+    .st-fail { color: var(--fail); font-weight: 650; }
+    .st-muted { color: var(--muted); }
 
     details.rpc {
       background: var(--card);
@@ -330,6 +395,7 @@
     details.rpc { margin-top: 8px; }
 
     .loading { color: var(--muted); }
+    .fail-count { color: var(--fail); }
 
     @media (max-width: 980px) {
       .grid, .activity, .status-card { grid-template-columns: 1fr; }
@@ -355,7 +421,7 @@
       footer { margin-top: 6px; }
     }
     @media (max-width: 980px) {
-      .status-card { grid-template-columns: auto 1fr; gap: 10px 14px; }
+      .status-card { grid-template-columns: auto auto 1fr; gap: 10px 14px; }
       .status-metrics { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
       .metric { min-width: 0; }
       .header-meta { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
@@ -367,6 +433,18 @@
       td, th { padding-left: 3px; padding-right: 3px; }
       .banner { overflow-wrap: anywhere; }
     }
+    #agreeRows td:first-child { overflow-wrap: anywhere; }
+    .rank .name { white-space: normal; overflow-wrap: anywhere; }
+    @media (max-width: 560px) {
+      #ironclad { font-size: 0.92rem; }
+      #ironclad { overflow-wrap: anywhere; }
+    }
+    #agreeRows td, #agreeRows th { padding-left: 8px; padding-right: 8px; }
+    #agreeRows td:first-child, #agreeRows thead th:first-child { padding-left: 2px; }
+    #agreeRows td:last-child { padding-left: 14px; }
+    @media (max-width: 560px) {
+      .ironclad-metric { grid-column: 1 / -1; }
+    }
   </style>
 </head>
 <body>
@@ -377,7 +455,6 @@
         <p class="sub">Chain <span id="chainHint">cortex-testnet007</span> · refreshes every 10 seconds</p>
       </div>
       <div class="header-meta">
-        
         <div>Last updated: <strong id="lastUpdated">—</strong></div>
         <div class="header-actions">
           <button type="button" id="refreshBtn">Refresh now</button>
@@ -386,13 +463,16 @@
     </header>
 
     <div id="banner" class="banner" role="alert"></div>
+    <div id="forkBanner" class="banner" role="alert"></div>
 
     <div class="grid">
       <section id="statusCard" class="card status-card" aria-live="polite">
         <div class="light" aria-hidden="true"></div>
+        <svg id="spark" class="spark" viewBox="0 0 72 28" width="72" height="28" role="img" aria-label="Sidechain lag over recent refreshes"></svg>
         <div>
           <div id="statusLabel" class="status-label">Loading</div>
           <div id="statusMsg" class="status-msg">Fetching public RPC data…</div>
+          <div id="statusLoad" class="sec-load"></div>
         </div>
         <div class="status-metrics">
           <div class="metric">
@@ -407,11 +487,30 @@
             <div class="k">Hive head</div>
             <div class="v" id="hiveHead">—</div>
           </div>
+          <div class="metric ironclad-metric">
+            <div class="k">Ironclad Anvil</div>
+            <div class="v" id="ironclad">—</div>
+          </div>
         </div>
       </section>
 
+      <section class="card agree-card">
+        <h2>Node agreement <span id="agreeLoad" class="sec-load"></span></h2>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Node</th><th class="num">Latest</th><th class="num">Lag</th><th>Status</th></tr>
+            </thead>
+            <tbody id="agreeRows">
+              <tr><td colspan="4" class="loading">Checking public nodes…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note" id="agreeNote">Compared at the highest common sidechain block among reachable HTTPS nodes.</p>
+      </section>
+
       <section class="card">
-        <h2>Latest sidechain block</h2>
+        <h2>Latest sidechain block <span id="blockLoad" class="sec-load"></span></h2>
         <div class="kv">
           <div><div class="k">Block</div><div class="v" id="latestNum">—</div></div>
           <div><div class="k">Hive ref block</div><div class="v" id="latestRef">—</div></div>
@@ -419,18 +518,20 @@
           <div><div class="k">Transactions</div><div class="v" id="latestTx">—</div></div>
         </div>
         <div id="blockErr" class="err" hidden></div>
-        <table>
-          <thead>
-            <tr><th>Block</th><th class="num">Hive ref</th><th>Time (local)</th><th class="num">Tx</th></tr>
-          </thead>
-          <tbody id="blockRows">
-            <tr><td colspan="4" class="loading">Loading recent blocks…</td></tr>
-          </tbody>
-        </table>
+        <div class="table-scroll">
+          <table>
+            <thead>
+              <tr><th>Block</th><th class="num">Hive ref</th><th>Time (local)</th><th class="num">Tx</th><th class="num">Failed</th></tr>
+            </thead>
+            <tbody id="blockRows">
+              <tr><td colspan="5" class="loading">Loading recent blocks…</td></tr>
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section class="card">
-        <h2>Witnesses</h2>
+        <h2>Witnesses <span id="witLoad" class="sec-load"></span></h2>
         <div class="kv">
           <div><div class="k">Active top witnesses</div><div class="v" id="witActive">—</div></div>
           <div><div class="k">Enabled / registered</div><div class="v" id="witCounts">—</div></div>
@@ -444,10 +545,12 @@
 
       <section class="card activity">
         <div>
-          <h2>Recent activity</h2>
+          <h2>Recent activity <span id="actLoad" class="sec-load"></span></h2>
           <div class="kv">
             <div><div class="k">Tx / min (avg, last 10 min)</div><div class="v" id="txAvg">—</div></div>
             <div><div class="k">Window coverage</div><div class="v" id="txCover">—</div></div>
+            <div><div class="k">Failed tx (10 min)</div><div class="v" id="txFail">—</div></div>
+            <div><div class="k">Failure rate</div><div class="v" id="txFailRate">—</div></div>
           </div>
           <div class="chart" id="chart" aria-label="Transactions per minute"></div>
           <p class="note" id="actNote">Loading older blocks in the background…</p>
@@ -456,12 +559,15 @@
         <div>
           <h2>Top contract actions</h2>
           <ul class="rank" id="topActions"><li class="loading">—</li></ul>
+          <h2 style="margin-top:12px">Top error messages</h2>
+          <ul class="rank" id="topErrors"><li class="loading">—</li></ul>
         </div>
         <div>
           <h2>Top senders</h2>
           <ul class="rank" id="topSenders"><li class="loading">—</li></ul>
         </div>
       </section>
+
     </div>
 
     <details class="rpc">
@@ -483,53 +589,104 @@
 
     var DEFAULT_RPC = 'https://89-167-38-206.sslip.io';
     var ALT_RPC = 'https://skyfall.thecrazygm.com/rpc';
+    var PRIMARY_RPCS = [DEFAULT_RPC, ALT_RPC];
+    var CHECK_RPCS = [
+      DEFAULT_RPC,
+      ALT_RPC,
+      'https://hebk.c0ff33a.uk',
+      'https://skyfallrpc.c0ff33a.uk'
+    ];
+    var HTTP_NODES = [
+      'http://121.99.241.161:14000',
+      'http://75.143.145.55:6000'
+    ];
     var EXPECTED_CHAIN = 'cortex-testnet007';
     var HIVE_RPCS = [
       'https://api.hive.blog',
       'https://api.deathwing.me',
       'https://api.openhive.network'
     ];
+    var IRONCLAD_BLOCK = 113039500;
     var REFRESH_MS = 10000;
     var TIMEOUT_MS = 8000;
-    var CONCURRENCY = 4;
-    var HISTORY_CONCURRENCY = 3;
     var MAX_HISTORY = 200;
-    var MAX_INFLIGHT = 4;
     var RECENT_BLOCKS = 10;
+    var TX_CACHE_BLOCKS = 20;
     var WINDOW_MS = 10 * 60 * 1000;
     var OK_LAG_BLOCKS = 20;
     var WARN_LAG_BLOCKS = 100;
     var HIVE_BLOCK_SEC = 3;
+    var CACHE_VER = 2;
+    var CACHE_PREFIX = 'skyfallmon.v2.';
+    var PREFER_CONCURRENCY = 6;
+    var MIN_CONCURRENCY = 2;
+    var LAG_HIST = 30;
 
     var cache = new Map();
+    var blockInflight = new Map();
     var refreshInFlight = false;
     var historyInFlight = false;
     var historyQueued = false;
     var historySettled = false;
     var historyError = '';
-    var inflight = 0;
-    var slotWaiters = [];
     var timer = null;
     var lastGood = null;
     var lastSuccessAt = 0;
     var activeRpc = DEFAULT_RPC;
     var rpcOverride = null;
     var hiveRpcUsed = HIVE_RPCS[0];
+    var mainPool = makePool(PREFER_CONCURRENCY);
+    var agreePool = makePool(4);
+    var blockConcurrency = PREFER_CONCURRENCY;
+    var failStreak = 0;
+    var expanded = Object.create(null);
+    var expandParamApplied = false;
+    var lagHistory = [];
+    var agreeState = { rows: [], forkMsg: '', note: '', running: false };
+    var sectionBusy = { status: false, blocks: false, wit: false, act: false, agree: false };
+    var cacheOk = true;
+    var pendingLag = null;
+    var liveLatestOk = false;
 
     var els = {};
     [
-      'rpcInUse', 'lastUpdated', 'banner', 'statusCard', 'statusLabel', 'statusMsg',
-      'parseLag', 'sideLag', 'hiveHead', 'latestNum', 'latestRef', 'latestTs', 'latestTx',
-      'blockRows', 'blockErr', 'witActive', 'witCounts', 'witCurrent', 'witRound',
-      'witChips', 'witErr', 'witNote', 'txAvg', 'txCover', 'chart', 'actNote', 'actErr',
-      'topActions', 'topSenders', 'refreshBtn', 'rpcForm', 'rpcInput', 'rpcReset', 'chainHint'
+      'rpcInUse', 'lastUpdated', 'banner', 'forkBanner', 'statusCard', 'statusLabel', 'statusMsg', 'statusLoad',
+      'parseLag', 'sideLag', 'hiveHead', 'ironclad', 'latestNum', 'latestRef', 'latestTs', 'latestTx',
+      'blockRows', 'blockErr', 'blockLoad', 'witActive', 'witCounts', 'witCurrent', 'witRound',
+      'witChips', 'witErr', 'witNote', 'witLoad', 'txAvg', 'txCover', 'txFail', 'txFailRate',
+      'chart', 'actNote', 'actErr', 'actLoad', 'topActions', 'topSenders', 'topErrors',
+      'agreeRows', 'agreeNote', 'agreeLoad', 'refreshBtn', 'rpcForm', 'rpcInput', 'rpcReset',
+      'chainHint', 'spark'
     ].forEach(function (id) { els[id] = document.getElementById(id); });
 
+    function makePool(max) {
+      var inflight = 0;
+      var limit = max;
+      var waiters = [];
+      return {
+        setLimit: function (n) { limit = Math.max(1, n); },
+        acquire: function () {
+          if (inflight < limit) {
+            inflight++;
+            return Promise.resolve();
+          }
+          return new Promise(function (resolve) { waiters.push(resolve); });
+        },
+        release: function () {
+          var next = waiters.shift();
+          if (next) next();
+          else inflight = Math.max(0, inflight - 1);
+        }
+      };
+    }
+
     function setText(el, value) {
+      if (!el) return;
       el.textContent = value == null ? '—' : String(value);
     }
 
     function showErr(el, msg) {
+      if (!el) return;
       if (!msg) {
         el.hidden = true;
         el.textContent = '';
@@ -539,14 +696,22 @@
       el.textContent = msg;
     }
 
-    function setBanner(msg, kind) {
+    function setBanner(el, msg, kind) {
+      if (!el) return;
       if (!msg) {
-        els.banner.className = 'banner';
-        els.banner.textContent = '';
+        el.className = 'banner';
+        el.textContent = '';
         return;
       }
-      els.banner.className = 'banner show' + (kind === 'warn' ? ' warn' : '');
-      els.banner.textContent = msg;
+      el.className = 'banner show' + (kind === 'warn' ? ' warn' : '');
+      el.textContent = msg;
+    }
+
+    function setSectionLoad(id, busy, label) {
+      sectionBusy[id] = !!busy;
+      var map = { status: els.statusLoad, blocks: els.blockLoad, wit: els.witLoad, act: els.actLoad, agree: els.agreeLoad };
+      var el = map[id];
+      if (el) el.textContent = busy ? (label || 'Updating…') : '';
     }
 
     function normalizeRpcBase(raw) {
@@ -564,13 +729,17 @@
       return url.origin + path;
     }
 
-    function parseQueryRpc() {
+    function parseQuery() {
       var params = new URLSearchParams(window.location.search);
-      if (!params.has('rpc')) return { override: false, base: null, invalid: false };
-      var raw = params.get('rpc');
-      var base = normalizeRpcBase(raw);
-      if (!base) return { override: true, base: null, invalid: true, raw: raw };
-      return { override: true, base: base, invalid: false };
+      var out = { override: false, base: null, invalid: false, expand: null, raw: null };
+      if (params.has('rpc')) {
+        out.override = true;
+        out.raw = params.get('rpc');
+        out.base = normalizeRpcBase(out.raw);
+        if (!out.base) out.invalid = true;
+      }
+      if (params.has('expand')) out.expand = String(params.get('expand') || '').trim();
+      return out;
     }
 
     function parseUtc(ts) {
@@ -592,6 +761,14 @@
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
     }
 
+    function fmtLocalDateTime(d) {
+      if (!d) return '—';
+      return d.toLocaleString([], {
+        year: 'numeric', month: 'short', day: 'numeric',
+        hour: '2-digit', minute: '2-digit', timeZoneName: 'short'
+      });
+    }
+
     function fmtLag(blocks, seconds) {
       if (blocks == null || !isFinite(blocks)) return '—';
       var b = Math.max(0, Math.round(blocks));
@@ -606,30 +783,234 @@
       return isFinite(n) ? n : 0;
     }
 
+    function shortText(value, n) {
+      var s = value == null ? '' : String(value);
+      if (s.length <= n) return s;
+      return s.slice(0, n - 1) + '…';
+    }
+
+    function safeTxId(id) {
+      var s = String(id || '');
+      return /^[A-Za-z0-9]+$/.test(s) ? s : '';
+    }
+
+    function nodeLabel(base) {
+      try { return new URL(base).host + (new URL(base).pathname.replace(/\/+$/, '') || ''); }
+      catch (e) { return String(base); }
+    }
+
+    function lsGet(key) {
+      if (!cacheOk) return null;
+      try { return window.localStorage.getItem(key); }
+      catch (e) { cacheOk = false; return null; }
+    }
+
+    function lsSet(key, value) {
+      if (!cacheOk) return false;
+      try {
+        window.localStorage.setItem(key, value);
+        return true;
+      } catch (e) {
+        try { pruneStorage(activeRpc, true); window.localStorage.setItem(key, value); return true; }
+        catch (e2) { cacheOk = false; return false; }
+      }
+    }
+
+    function lsDel(key) {
+      if (!cacheOk) return;
+      try { window.localStorage.removeItem(key); } catch (e) { cacheOk = false; }
+    }
+
+    function rpcKey(base) {
+      return encodeURIComponent(base || '');
+    }
+
+    function blkKey(base, num) {
+      return CACHE_PREFIX + 'blk:' + rpcKey(base) + ':' + num;
+    }
+
+    function idxKey(base) {
+      return CACHE_PREFIX + 'idx:' + rpcKey(base);
+    }
+
+    function viewKey(base) {
+      return CACHE_PREFIX + 'view:' + rpcKey(base);
+    }
+
+    function tipKey(base) {
+      return CACHE_PREFIX + 'tip:' + rpcKey(base);
+    }
+
+    function readJson(raw) {
+      if (!raw) return null;
+      try { return JSON.parse(raw); } catch (e) { return null; }
+    }
+
+    function loadIndex(base) {
+      var idx = readJson(lsGet(idxKey(base)));
+      return Array.isArray(idx) ? idx : [];
+    }
+
+    function saveIndex(base, nums) {
+      lsSet(idxKey(base), JSON.stringify(nums));
+    }
+
+    function persistBlock(base, summary) {
+      if (!summary || summary.blockNumber == null) return;
+      var num = summary.blockNumber;
+      var packed = {
+        v: CACHE_VER,
+        blockNumber: summary.blockNumber,
+        refHiveBlockNumber: summary.refHiveBlockNumber,
+        hash: summary.hash || null,
+        databaseHash: summary.databaseHash || null,
+        timestamp: summary.timestamp,
+        txCount: summary.txCount,
+        failCount: summary.failCount,
+        actions: summary.actions,
+        senders: summary.senders,
+        errors: summary.errors,
+        txs: summary.txs || null
+      };
+      if (!lsSet(blkKey(base, num), JSON.stringify(packed))) return;
+      var idx = loadIndex(base);
+      if (idx.indexOf(num) === -1) {
+        idx.push(num);
+        saveIndex(base, idx);
+      }
+    }
+
+    function loadPersistedBlock(base, num) {
+      var packed = readJson(lsGet(blkKey(base, num)));
+      if (!packed || packed.v !== CACHE_VER || packed.blockNumber == null) return null;
+      packed.rpc = base;
+      return packed;
+    }
+
+    function persistView(base, snapshot) {
+      if (!snapshot) return;
+      var view = {
+        v: CACHE_VER,
+        savedAt: Date.now(),
+        rpc: base,
+        status: snapshot.status || null,
+        hive: snapshot.hive || null,
+        params: snapshot.params || null,
+        witnesses: Array.isArray(snapshot.witnesses) ? snapshot.witnesses.map(function (w) {
+          return { account: w.account, approvalWeight: w.approvalWeight, enabled: w.enabled };
+        }) : null,
+        latestNum: snapshot.latest ? snapshot.latest.blockNumber : null
+      };
+      lsSet(viewKey(base), JSON.stringify(view));
+      if (snapshot.latest) {
+        lsSet(tipKey(base), JSON.stringify({
+          v: CACHE_VER,
+          blockNumber: snapshot.latest.blockNumber,
+          hash: snapshot.latest.hash || null,
+          databaseHash: snapshot.latest.databaseHash || null,
+          refHiveBlockNumber: snapshot.latest.refHiveBlockNumber
+        }));
+      }
+    }
+
+    function clearRpcCache(base) {
+      cache.clear();
+      var idx = loadIndex(base);
+      idx.forEach(function (n) { lsDel(blkKey(base, n)); });
+      lsDel(idxKey(base));
+      lsDel(viewKey(base));
+      lsDel(tipKey(base));
+    }
+
+    function pruneStorage(base, aggressive) {
+      var latest = lastGood && lastGood.latest ? lastGood.latest.blockNumber : null;
+      var idx = loadIndex(base).slice().sort(function (a, b) { return a - b; });
+      var minKeep = latest != null ? latest - MAX_HISTORY : null;
+      var keep = [];
+      idx.forEach(function (n) {
+        if ((minKeep != null && n < minKeep) || (aggressive && keep.length + (idx.length - keep.length) > 80 && n < (latest || n) - 40)) {
+          lsDel(blkKey(base, n));
+        } else keep.push(n);
+      });
+      if (aggressive && keep.length > 80) {
+        keep.sort(function (a, b) { return a - b; });
+        var drop = keep.splice(0, keep.length - 80);
+        drop.forEach(function (n) { lsDel(blkKey(base, n)); });
+      }
+      saveIndex(base, keep);
+    }
+
+    function hydrateFromStorage(base) {
+      var idx = loadIndex(base);
+      idx.forEach(function (n) {
+        var row = loadPersistedBlock(base, n);
+        if (row) cache.set(row.blockNumber, row);
+      });
+      var view = readJson(lsGet(viewKey(base)));
+      if (!view || view.v !== CACHE_VER) return null;
+      var latest = view.latestNum != null ? cache.get(view.latestNum) : null;
+      var recent = [];
+      if (latest) {
+        for (var n = latest.blockNumber; n > latest.blockNumber - RECENT_BLOCKS && n >= 1; n--) {
+          recent.push(cache.get(n) || null);
+        }
+      }
+      return {
+        rpc: base,
+        status: view.status || null,
+        latest: latest,
+        recent: recent,
+        params: view.params || null,
+        witnesses: view.witnesses || null,
+        hive: view.hive || null,
+        blockError: '',
+        witnessError: '',
+        activityError: '',
+        updatedAt: view.savedAt ? new Date(view.savedAt) : null,
+        fromCache: true
+      };
+    }
+
     function timeoutError() {
       var err = new Error('Request timed out');
       err.name = 'TimeoutError';
       return err;
     }
 
-    function acquireSlot() {
-      if (inflight < MAX_INFLIGHT) {
-        inflight++;
-        return Promise.resolve();
+    function noteFailure() {
+      failStreak++;
+      if (failStreak >= 2) {
+        blockConcurrency = Math.max(MIN_CONCURRENCY, blockConcurrency - 1);
+        mainPool.setLimit(blockConcurrency);
       }
-      return new Promise(function (resolve) {
-        slotWaiters.push(resolve);
-      });
     }
 
-    function releaseSlot() {
-      var next = slotWaiters.shift();
-      if (next) next();
-      else inflight = Math.max(0, inflight - 1);
+    function noteSuccess() {
+      if (failStreak > 0) failStreak--;
+      if (failStreak === 0 && blockConcurrency < PREFER_CONCURRENCY) {
+        blockConcurrency++;
+        mainPool.setLimit(blockConcurrency);
+      }
     }
 
-    async function postJson(url, body) {
-      await acquireSlot();
+    var nextRequestAt = Object.create(null);
+    async function pace(url) {
+      var host = new URL(url).host;
+      var now = Date.now();
+      var at = Math.max(now, nextRequestAt[host] || 0);
+      nextRequestAt[host] = at + 110;
+      if (at > now) await new Promise(function (resolve) { setTimeout(resolve, at - now); });
+    }
+
+    async function postJson(url, body, pool, quiet) {
+      var q = pool || mainPool;
+      await q.acquire();
+      try {
+        await pace(url);
+      } catch (e) {
+        q.release();
+        throw e;
+      }
       var ctrl = new AbortController();
       var timerId = setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS);
       try {
@@ -646,24 +1027,30 @@
           var msg = data.error.message || 'RPC error';
           throw new Error(msg);
         }
+        if (!quiet) noteSuccess();
         return data ? data.result : null;
       } catch (err) {
+        if (!quiet) noteFailure();
         if (err && err.name === 'AbortError') throw timeoutError();
-        if (err instanceof TypeError) throw new Error('Could not reach ' + new URL(url).host + ' (network, CORS, or RPC error).');
+        if (err instanceof TypeError) {
+          var host = 'RPC';
+          try { host = new URL(url).host; } catch (e) {}
+          throw new Error('Could not reach ' + host + ' (network, CORS, or RPC error).');
+        }
         throw err;
       } finally {
         clearTimeout(timerId);
-        releaseSlot();
+        q.release();
       }
     }
 
-    function chainRpc(base, method, params) {
+    function chainRpc(base, method, params, pool, quiet) {
       return postJson(base + '/blockchain', {
         jsonrpc: '2.0',
         id: 1,
         method: method,
         params: params || {}
-      });
+      }, pool || mainPool, quiet);
     }
 
     function contractRpc(base, method, params) {
@@ -672,7 +1059,7 @@
         id: 1,
         method: method,
         params: params
-      });
+      }, mainPool, false);
     }
 
     async function hiveHead() {
@@ -684,7 +1071,7 @@
             id: 1,
             method: 'condenser_api.get_dynamic_global_properties',
             params: []
-          });
+          }, mainPool, true);
           if (!result || result.head_block_number == null) throw new Error('Hive head missing');
           hiveRpcUsed = HIVE_RPCS[i];
           return {
@@ -748,31 +1135,97 @@
       return errors;
     }
 
-    function summarizeBlock(block) {
+    function parseTxLogs(logs) {
+      var parsed = null;
+      try {
+        parsed = typeof logs === 'string' ? JSON.parse(logs) : logs;
+      } catch (e) {
+        return { failed: false, malformed: true, errors: [] };
+      }
+      if (!parsed || typeof parsed !== 'object') return { failed: false, malformed: logs != null && logs !== '', errors: [] };
+      var errs = parsed.errors;
+      if (Array.isArray(errs) && errs.length) {
+        return {
+          failed: true,
+          malformed: false,
+          errors: errs.map(function (m) { return String(m); })
+        };
+      }
+      return { failed: false, malformed: false, errors: [] };
+    }
+
+    function compactPayload(payload) {
+      var s = payload;
+      if (s != null && typeof s !== 'string') {
+        try { s = JSON.stringify(s); } catch (e) { s = String(payload); }
+      }
+      return shortText(s || '', 90);
+    }
+
+    function summarizeBlock(block, keepTx) {
       var txs = Array.isArray(block.transactions) ? block.transactions : [];
       var actions = Object.create(null);
       var senders = Object.create(null);
+      var errors = Object.create(null);
+      var failCount = 0;
+      var compact = [];
       for (var i = 0; i < txs.length; i++) {
         var tx = txs[i] || {};
         var action = String(tx.contract || '?') + '.' + String(tx.action || '?');
         var sender = String(tx.sender || '?');
         actions[action] = (actions[action] || 0) + 1;
         senders[sender] = (senders[sender] || 0) + 1;
+        var logInfo = parseTxLogs(tx.logs);
+        if (logInfo.failed) {
+          failCount++;
+          logInfo.errors.forEach(function (msg) {
+            var key = shortText(msg, 120);
+            errors[key] = (errors[key] || 0) + 1;
+          });
+        }
+        if (keepTx) {
+          compact.push({
+            transactionId: tx.transactionId || '',
+            sender: sender,
+            contract: String(tx.contract || '?'),
+            action: String(tx.action || '?'),
+            payload: compactPayload(tx.payload),
+            failed: logInfo.failed,
+            malformed: logInfo.malformed,
+            errorText: logInfo.errors.join(' · '),
+            refHiveBlockNumber: tx.refHiveBlockNumber == null ? null : Number(tx.refHiveBlockNumber)
+          });
+        }
       }
       return {
+        rpc: activeRpc,
         blockNumber: Number(block.blockNumber),
         refHiveBlockNumber: block.refHiveBlockNumber == null ? null : Number(block.refHiveBlockNumber),
+        hash: block.hash || null,
+        databaseHash: block.databaseHash || null,
         timestamp: block.timestamp || null,
         txCount: txs.length,
+        failCount: failCount,
         actions: actions,
-        senders: senders
+        senders: senders,
+        errors: errors,
+        txs: keepTx ? compact : (block.txs || null)
       };
     }
 
-    function rememberBlock(block) {
+    function rememberBlock(block, base) {
       if (!block || block.blockNumber == null) return null;
-      var summary = summarizeBlock(block);
+      var num = Number(block.blockNumber);
+      var latestNum = lastGood && lastGood.latest ? lastGood.latest.blockNumber : num;
+      var keepTx = latestNum - num < TX_CACHE_BLOCKS;
+      var summary = summarizeBlock(block, keepTx || !cache.has(num) || !(cache.get(num).txs));
+      if (!keepTx && summary.txs && latestNum - num >= TX_CACHE_BLOCKS) {
+        var prev = cache.get(num);
+        if (prev && prev.txs) summary.txs = prev.txs;
+      }
+      summary.rpc = base || activeRpc;
       cache.set(summary.blockNumber, summary);
+      persistBlock(summary.rpc, summary);
       return summary;
     }
 
@@ -781,29 +1234,71 @@
       cache.forEach(function (_v, k) {
         if (k < minKeep) cache.delete(k);
       });
+      pruneStorage(activeRpc, false);
     }
 
-    async function fetchBlock(base, num) {
-      if (cache.has(num)) return cache.get(num);
-      var lastErr = null;
-      for (var attempt = 0; attempt < 2; attempt++) {
-        try {
-          var block = await chainRpc(base, 'getBlockInfo', { blockNumber: num });
-          if (!block) return null;
-          return rememberBlock(block);
-        } catch (err) {
-          lastErr = err;
+    function cachedMatches(row, base) {
+      return row && (!row.rpc || row.rpc === base);
+    }
+
+    function fetchBlock(base, num, force) {
+      var key = base + '|' + num;
+      if (!force && cache.has(num) && cachedMatches(cache.get(num), base)) {
+        var have = cache.get(num);
+        var latestNum = lastGood && lastGood.latest ? lastGood.latest.blockNumber : num;
+        if (have.txs || (latestNum - num >= TX_CACHE_BLOCKS && have.txCount != null)) {
+          return Promise.resolve(have);
         }
       }
-      throw lastErr || new Error('block fetch failed');
+      if (blockInflight.has(key)) return blockInflight.get(key);
+      var p = (async function () {
+        var lastErr = null;
+        // The default primary node rate-limits bursts. Spread default block reads
+        // across both documented reference nodes, unless they disagree.
+        var spread = !rpcOverride && base === DEFAULT_RPC && !agreeState.forkMsg;
+        for (var attempt = 0; attempt < 2; attempt++) {
+          try {
+            var source = base;
+            if (spread) {
+              var first = (num % 4 === 0) ? DEFAULT_RPC : ALT_RPC;
+              source = attempt === 0 ? first : (first === ALT_RPC ? DEFAULT_RPC : ALT_RPC);
+            } else if (!rpcOverride && attempt === 1 && PRIMARY_RPCS.indexOf(base) !== -1 && !agreeState.forkMsg) {
+              source = base === DEFAULT_RPC ? ALT_RPC : DEFAULT_RPC;
+            } else if (attempt === 1) {
+              await new Promise(function (resolve) { setTimeout(resolve, 800); });
+            }
+            var block = await chainRpc(source, 'getBlockInfo', { blockNumber: num });
+            if (!block) return cache.get(num) || null;
+            return rememberBlock(block, base);
+          } catch (err) {
+            lastErr = err;
+          }
+        }
+        throw lastErr || new Error('block fetch failed');
+      })();
+      blockInflight.set(key, p);
+      return p.finally(function () { blockInflight.delete(key); });
+    }
+
+    function recentFromCache(latestNum) {
+      var rows = [];
+      for (var n = latestNum; n > latestNum - RECENT_BLOCKS && n >= 1; n--) rows.push(cache.get(n) || null);
+      return rows;
     }
 
     async function fetchRecentBlocks(base, latestNum) {
       var nums = [];
       for (var n = latestNum; n > latestNum - RECENT_BLOCKS && n >= 1; n--) nums.push(n);
-      var missing = nums.filter(function (n) { return !cache.has(n); });
-      await mapPool(missing, HISTORY_CONCURRENCY, function (n) { return fetchBlock(base, n); });
-      return nums.map(function (n) { return cache.get(n) || null; });
+      var missing = nums.filter(function (n) { return !(cache.has(n) && cachedMatches(cache.get(n), base) && cache.get(n).txs); });
+      await mapPool(missing, blockConcurrency, function (n) {
+        return fetchBlock(base, n, true).then(function () {
+          if (lastGood) {
+            lastGood.recent = recentFromCache(latestNum);
+            renderBlocks(lastGood.latest, lastGood.recent);
+          }
+        });
+      });
+      return recentFromCache(latestNum);
     }
 
     function lagLevel(blocks) {
@@ -817,6 +1312,81 @@
       els.statusCard.className = 'card status-card ' + level;
     }
 
+    function applyExpandParam(latestNum) {
+      if (expandParamApplied) return;
+      var q = parseQuery();
+      if (!q.expand) { expandParamApplied = true; return; }
+      if (q.expand === 'latest') {
+        if (latestNum != null) {
+          expanded[latestNum] = true;
+          expandParamApplied = true;
+        }
+        return;
+      }
+      var n = Number(q.expand);
+      if (isFinite(n)) {
+        expanded[n] = true;
+        expandParamApplied = true;
+      } else expandParamApplied = true;
+    }
+
+    function renderTxList(row) {
+      var box = document.createElement('div');
+      if (!row) {
+        box.textContent = 'Block details unavailable.';
+        return box;
+      }
+      if (!row.txs) {
+        box.className = 'loading';
+        box.textContent = 'Loading transactions…';
+        fetchBlock(activeRpc, row.blockNumber, true).then(function () {
+          if (lastGood) renderBlocks(lastGood.latest, lastGood.recent);
+        }).catch(function () {});
+        return box;
+      }
+      if (!row.txs.length) {
+        box.className = 'note';
+        box.textContent = 'No transactions in this block.';
+        return box;
+      }
+      var ul = document.createElement('ul');
+      ul.className = 'tx-list';
+      row.txs.forEach(function (tx) {
+        var li = document.createElement('li');
+        var head = document.createElement('div');
+        head.textContent = String(tx.sender || '?') + ' · ' + String(tx.contract || '?') + '.' + String(tx.action || '?');
+        var meta = document.createElement('div');
+        meta.className = 'tx-meta';
+        meta.textContent = tx.payload || '—';
+        var st = document.createElement('div');
+        if (tx.failed) {
+          st.className = 'tx-bad';
+          st.textContent = 'error' + (tx.errorText ? ': ' + tx.errorText : '');
+        } else if (tx.malformed) {
+          st.className = 'st-warn';
+          st.textContent = 'ok (malformed logs)';
+        } else {
+          st.className = 'tx-ok';
+          st.textContent = 'ok';
+        }
+        li.appendChild(head);
+        li.appendChild(meta);
+        li.appendChild(st);
+        var tid = safeTxId(tx.transactionId);
+        if (tid) {
+          var a = document.createElement('a');
+          a.href = 'https://hiveblocks.com/tx/' + tid;
+          a.target = '_blank';
+          a.rel = 'noopener noreferrer';
+          a.textContent = 'Hive tx ' + shortText(tid, 12);
+          li.appendChild(a);
+        }
+        ul.appendChild(li);
+      });
+      box.appendChild(ul);
+      return box;
+    }
+
     function renderBlocks(latest, recent) {
       if (!latest) {
         setText(els.latestNum, '—');
@@ -825,10 +1395,11 @@
         setText(els.latestTx, '—');
         return;
       }
+      applyExpandParam(latest.blockNumber);
       setText(els.latestNum, latest.blockNumber);
       setText(els.latestRef, latest.refHiveBlockNumber);
       setText(els.latestTs, fmtUtc(latest.timestamp));
-      setText(els.latestTx, latest.txCount);
+      setText(els.latestTx, latest.failCount ? (latest.txCount + ' (' + latest.failCount + ' failed)') : latest.txCount);
 
       els.blockRows.textContent = '';
       var rows = recent && recent.length ? recent : [latest];
@@ -838,21 +1409,53 @@
         var c2 = document.createElement('td');
         var c3 = document.createElement('td');
         var c4 = document.createElement('td');
+        var c5 = document.createElement('td');
         c2.className = 'num';
         c4.className = 'num';
+        c5.className = 'num';
         if (!row) {
           setText(c1, 'missing');
           setText(c2, '—');
           setText(c3, '—');
           setText(c4, '—');
+          setText(c5, '—');
         } else {
-          setText(c1, row.blockNumber);
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'expand-btn';
+          btn.setAttribute('aria-expanded', expanded[row.blockNumber] ? 'true' : 'false');
+          btn.setAttribute('aria-controls', 'block-' + row.blockNumber);
+          btn.textContent = (expanded[row.blockNumber] ? '▾ ' : '▸ ') + String(row.blockNumber);
+          btn.addEventListener('click', function (ev) {
+            ev.stopPropagation();
+            expanded[row.blockNumber] = !expanded[row.blockNumber];
+            if (lastGood) renderBlocks(lastGood.latest, lastGood.recent);
+          });
+          tr.style.cursor = 'pointer';
+          tr.addEventListener('click', function (ev) {
+            if (ev.target && ev.target.closest && ev.target.closest('a,button')) return;
+            expanded[row.blockNumber] = !expanded[row.blockNumber];
+            if (lastGood) renderBlocks(lastGood.latest, lastGood.recent);
+          });
+          c1.appendChild(btn);
           setText(c2, row.refHiveBlockNumber);
           setText(c3, fmtUtc(row.timestamp));
           setText(c4, row.txCount);
+          setText(c5, row.failCount || 0);
+          if (row.failCount) c5.className = 'num fail-count';
         }
-        tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4);
+        tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4); tr.appendChild(c5);
         els.blockRows.appendChild(tr);
+        if (row && expanded[row.blockNumber]) {
+          var dtr = document.createElement('tr');
+          dtr.className = 'detail';
+          dtr.id = 'block-' + row.blockNumber;
+          var dtd = document.createElement('td');
+          dtd.colSpan = 5;
+          dtd.appendChild(renderTxList(row));
+          dtr.appendChild(dtd);
+          els.blockRows.appendChild(dtr);
+        }
       });
     }
 
@@ -895,7 +1498,7 @@
     }
 
     function topEntries(map, limit) {
-      return Object.keys(map).map(function (k) {
+      return Object.keys(map || {}).map(function (k) {
         return { name: k, count: map[k] };
       }).sort(function (a, b) {
         if (b.count !== a.count) return b.count - a.count;
@@ -903,12 +1506,12 @@
       }).slice(0, limit);
     }
 
-    function renderRank(listEl, items) {
+    function renderRank(listEl, items, emptyText) {
       listEl.textContent = '';
       if (!items.length) {
         var empty = document.createElement('li');
         empty.className = 'loading';
-        empty.textContent = 'No transactions in this window';
+        empty.textContent = emptyText || 'No transactions in this window';
         listEl.appendChild(empty);
         return;
       }
@@ -932,8 +1535,11 @@
       if (latestNum == null) {
         setText(els.txAvg, '—');
         setText(els.txCover, '—');
+        setText(els.txFail, '—');
+        setText(els.txFailRate, '—');
         renderRank(els.topActions, []);
         renderRank(els.topSenders, []);
+        renderRank(els.topErrors, [], 'No failed transactions in this window');
         return;
       }
 
@@ -964,22 +1570,29 @@
       var buckets = [];
       var startMinute = windowStart;
       for (var i = 0; i < 10; i++) {
-        buckets.push({ start: startMinute + i * 60000, tx: 0 });
+        buckets.push({ start: startMinute + i * 60000, tx: 0, fail: 0 });
       }
 
       var actions = Object.create(null);
       var senders = Object.create(null);
+      var errMap = Object.create(null);
       var totalTx = 0;
+      var totalFail = 0;
       covered.forEach(function (row) {
         totalTx += row.txCount;
+        totalFail += row.failCount || 0;
         var t = parseUtc(row.timestamp);
         if (t) {
           var idx = Math.floor((t.getTime() - startMinute) / 60000);
-          if (idx >= 0) buckets[Math.min(idx, buckets.length - 1)].tx += row.txCount;
-          
+          if (idx >= 0) {
+            var b = buckets[Math.min(idx, buckets.length - 1)];
+            b.tx += row.txCount;
+            b.fail += row.failCount || 0;
+          }
         }
-        Object.keys(row.actions).forEach(function (k) { actions[k] = (actions[k] || 0) + row.actions[k]; });
-        Object.keys(row.senders).forEach(function (k) { senders[k] = (senders[k] || 0) + row.senders[k]; });
+        Object.keys(row.actions || {}).forEach(function (k) { actions[k] = (actions[k] || 0) + row.actions[k]; });
+        Object.keys(row.senders || {}).forEach(function (k) { senders[k] = (senders[k] || 0) + row.senders[k]; });
+        Object.keys(row.errors || {}).forEach(function (k) { errMap[k] = (errMap[k] || 0) + row.errors[k]; });
       });
 
       var maxTx = 1;
@@ -988,9 +1601,9 @@
         var col = document.createElement('div');
         col.className = 'bar-col';
         var bar = document.createElement('div');
-        bar.className = 'bar';
+        bar.className = 'bar' + (b.fail ? ' failish' : '');
         bar.style.height = Math.max(2, Math.round((b.tx / maxTx) * 62)) + 'px';
-        bar.title = b.tx + ' tx';
+        bar.title = b.tx + ' tx' + (b.fail ? ', ' + b.fail + ' failed' : '');
         var lab = document.createElement('div');
         lab.className = 'bar-label';
         lab.textContent = i === 9 ? 'now' : '-' + (10 - i) + 'm';
@@ -1000,6 +1613,8 @@
       });
 
       setText(els.txAvg, (totalTx / 10).toFixed(1) + ' tx/min · ' + totalTx + ' tx');
+      setText(els.txFail, totalFail + ' failed · ' + totalTx + ' tx');
+      setText(els.txFailRate, totalTx ? ((totalFail / totalTx) * 100).toFixed(1) + '%' : '0%');
       var coverBits = covered.length + (historyInFlight ? ' blocks so far' : ' blocks');
       if (missing) coverBits += ' · ' + missing + ' missing';
       if (hitCap) coverBits += ' · capped at ' + MAX_HISTORY;
@@ -1016,6 +1631,54 @@
 
       renderRank(els.topActions, topEntries(actions, 5));
       renderRank(els.topSenders, topEntries(senders, 5));
+      renderRank(els.topErrors, topEntries(errMap, 5), 'No failed transactions in this window');
+    }
+
+    function renderIronclad(hive) {
+      if (!hive || hive.head == null) {
+        setText(els.ironclad, 'waiting for Hive head');
+        return;
+      }
+      var head = Number(hive.head);
+      if (head >= IRONCLAD_BLOCK) {
+        setText(els.ironclad, 'Ironclad active since block 113039500');
+        return;
+      }
+      var remain = IRONCLAD_BLOCK - head;
+      var hiveTime = parseUtc(hive.time) || new Date();
+      var eta = new Date(hiveTime.getTime() + remain * HIVE_BLOCK_SEC * 1000);
+      setText(els.ironclad, remain + ' Hive blocks · ETA ' + fmtLocalDateTime(eta));
+    }
+
+    function renderSpark() {
+      var svg = els.spark;
+      while (svg.firstChild) svg.removeChild(svg.firstChild);
+      if (lagHistory.length < 2) return;
+      var w = 72, h = 28, pad = 2;
+      var max = 1;
+      lagHistory.forEach(function (v) { if (v > max) max = v; });
+      var pts = [];
+      for (var i = 0; i < lagHistory.length; i++) {
+        var x = pad + (i / (lagHistory.length - 1)) * (w - pad * 2);
+        var y = h - pad - (lagHistory[i] / max) * (h - pad * 2);
+        pts.push(x.toFixed(1) + ',' + y.toFixed(1));
+      }
+      var poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+      poly.setAttribute('fill', 'none');
+      poly.setAttribute('stroke', '#6cb6ff');
+      poly.setAttribute('stroke-width', '1.5');
+      poly.setAttribute('points', pts.join(' '));
+      var title = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+      title.textContent = 'Latest sidechain lag, last ' + lagHistory.length + ' refreshes: ' + lagHistory[lagHistory.length - 1] + ' blocks now';
+      svg.appendChild(title);
+      svg.appendChild(poly);
+    }
+
+    function recordLag(blocks) {
+      if (blocks == null || !isFinite(blocks)) return;
+      lagHistory.push(Math.max(0, blocks));
+      if (lagHistory.length > LAG_HIST) lagHistory.shift();
+      renderSpark();
     }
 
     function renderHealth(snapshot, stale) {
@@ -1027,8 +1690,8 @@
       if (status && status.chainId) setText(els.chainHint, status.chainId);
 
       var hiveHeadNum = hive ? hive.head : null;
-      var hiveTime = hive ? parseUtc(hive.time) : null;
       setText(els.hiveHead, hiveHeadNum == null ? 'unavailable' : hiveHeadNum);
+      renderIronclad(hive);
 
       var parseLagBlocks = null;
       var usedParsed = false;
@@ -1047,6 +1710,7 @@
       if (latest && latest.refHiveBlockNumber != null && hiveHeadNum != null) {
         sideBlocks = hiveHeadNum - Number(latest.refHiveBlockNumber);
       }
+      var hiveTime = hive ? parseUtc(hive.time) : null;
       var latestTime = latest ? parseUtc(latest.timestamp) : null;
       if (hiveTime && latestTime) sideSec = (hiveTime.getTime() - latestTime.getTime()) / 1000;
       else if (latestTime) sideSec = (Date.now() - latestTime.getTime()) / 1000;
@@ -1100,6 +1764,10 @@
         msg = 'Latest sidechain block is unavailable. ' + msg;
       }
 
+      if (snapshot.fromCache && !stale) {
+        msg = 'Showing cached data while refreshing. ' + msg;
+      }
+
       if (stale) {
         applyStatusClass('stale');
         setText(els.statusLabel, 'STALE');
@@ -1109,11 +1777,251 @@
         setText(els.statusLabel, label);
         setText(els.statusMsg, msg);
       }
+      if (!stale && !snapshot.fromCache && sideBlocks != null && isFinite(sideBlocks)) {
+        pendingLag = sideBlocks;
+      }
+    }
+
+    function renderAgreement() {
+      els.agreeRows.textContent = '';
+      var rows = agreeState.rows;
+      if (!rows.length) {
+        var tr0 = document.createElement('tr');
+        var td0 = document.createElement('td');
+        td0.colSpan = 4;
+        td0.className = 'loading';
+        td0.textContent = 'Checking public nodes…';
+        tr0.appendChild(td0);
+        els.agreeRows.appendChild(tr0);
+      } else {
+        rows.forEach(function (row) {
+          var tr = document.createElement('tr');
+          var c1 = document.createElement('td');
+          var c2 = document.createElement('td');
+          var c3 = document.createElement('td');
+          var c4 = document.createElement('td');
+          c2.className = 'num';
+          c3.className = 'num';
+          setText(c1, row.label);
+          setText(c2, row.latest == null ? '—' : row.latest);
+          setText(c3, row.lag == null ? '—' : row.lag);
+          setText(c4, row.status);
+          if (row.kind === 'ok') c4.className = 'st-ok';
+          else if (row.kind === 'warn') c4.className = 'st-warn';
+          else if (row.kind === 'fail') c4.className = 'st-fail';
+          else c4.className = 'st-muted';
+          tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4);
+          els.agreeRows.appendChild(tr);
+        });
+      }
+      setText(els.agreeNote, agreeState.note || 'Compared at the highest common sidechain block among reachable HTTPS nodes.');
+      setBanner(els.forkBanner, agreeState.forkMsg, 'fail');
+    }
+
+    function identityOf(block) {
+      if (!block) return '';
+      return String(block.hash || '') + '|' + String(block.databaseHash || '');
+    }
+
+    async function fetchPeerLatest(base) {
+      try {
+        var latest = await chainRpc(base, 'getLatestBlockInfo', {}, agreePool, true);
+        if (!latest || latest.blockNumber == null) return { base: base, ok: false };
+        return {
+          base: base,
+          ok: true,
+          latest: Number(latest.blockNumber),
+          hash: latest.hash || null,
+          databaseHash: latest.databaseHash || null,
+          refHiveBlockNumber: latest.refHiveBlockNumber == null ? null : Number(latest.refHiveBlockNumber),
+          raw: latest
+        };
+      } catch (e) {
+        return { base: base, ok: false };
+      }
+    }
+
+    async function fetchPeerBlock(base, num, latestInfo) {
+      if (latestInfo && latestInfo.latest === num) {
+        return {
+          hash: latestInfo.hash,
+          databaseHash: latestInfo.databaseHash,
+          refHiveBlockNumber: latestInfo.refHiveBlockNumber
+        };
+      }
+      try {
+        var block = await chainRpc(base, 'getBlockInfo', { blockNumber: num }, agreePool, true);
+        if (!block) return null;
+        return {
+          hash: block.hash || null,
+          databaseHash: block.databaseHash || null,
+          refHiveBlockNumber: block.refHiveBlockNumber == null ? null : Number(block.refHiveBlockNumber)
+        };
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function agreementNodes() {
+      var list = CHECK_RPCS.slice();
+      if (rpcOverride && list.indexOf(rpcOverride) === -1) list.push(rpcOverride);
+      return list;
+    }
+
+    async function checkAgreement() {
+      if (agreeState.running) return;
+      agreeState.running = true;
+      setSectionLoad('agree', true, 'Checking…');
+      try {
+        var nodes = agreementNodes();
+        var latestResults = await Promise.all(nodes.map(fetchPeerLatest));
+        var reachable = latestResults.filter(function (r) { return r.ok; });
+        var highest = 0;
+        reachable.forEach(function (r) { if (r.latest > highest) highest = r.latest; });
+        var common = null;
+        if (reachable.length) {
+          common = reachable[0].latest;
+          reachable.forEach(function (r) { if (r.latest < common) common = r.latest; });
+        }
+
+        var compared = [];
+        if (common != null) {
+          compared = await Promise.all(reachable.map(function (r) {
+            return fetchPeerBlock(r.base, common, r).then(function (blk) {
+              return { peer: r, block: blk };
+            });
+          }));
+        }
+
+        var withBlock = compared.filter(function (c) { return c.block; });
+        var primaryCompared = withBlock.filter(function (c) { return PRIMARY_RPCS.indexOf(c.peer.base) !== -1; });
+        var basis = null;
+        var forkMsg = '';
+        var refWarn = '';
+
+        if (primaryCompared.length === 2) {
+          var a = primaryCompared[0].block;
+          var b = primaryCompared[1].block;
+          if (a.hash !== b.hash || a.databaseHash !== b.databaseHash) {
+            forkMsg = 'Fork detected: the two primary nodes disagree on hash or databaseHash at block ' + common + '.';
+          }
+          if (a.refHiveBlockNumber !== b.refHiveBlockNumber) {
+            refWarn = 'Primary nodes report different Hive reference blocks at ' + common + '.';
+          }
+          basis = a;
+        } else if (primaryCompared.length === 1) {
+          basis = primaryCompared[0].block;
+        }
+
+        if (!basis && withBlock.length >= 3) {
+          var votes = Object.create(null);
+          withBlock.forEach(function (c) {
+            var id = identityOf(c.block);
+            if (!votes[id]) votes[id] = { count: 0, block: c.block, bases: [] };
+            votes[id].count++;
+            votes[id].bases.push(c.peer.base);
+          });
+          var best = null;
+          Object.keys(votes).forEach(function (id) {
+            if (!best || votes[id].count > best.count) best = votes[id];
+          });
+          if (best) basis = best.block;
+        } else if (!basis && withBlock.length === 2) {
+          var x = withBlock[0].block;
+          var y = withBlock[1].block;
+          if (x.hash === y.hash && x.databaseHash === y.databaseHash) basis = x;
+          else forkMsg = forkMsg || ('Fork detected: reachable nodes disagree on hash or databaseHash at block ' + common + '.');
+        }
+
+        if (basis && withBlock.length >= 2) {
+          withBlock.forEach(function (c) {
+            if (c.block.hash !== basis.hash || c.block.databaseHash !== basis.databaseHash) {
+              if (c.peer.base === 'https://hebk.c0ff33a.uk' && primaryCompared.length) {
+                forkMsg = forkMsg || ('Fork detected: a checked node diverges from the primary chain at block ' + common + '.');
+              } else {
+                forkMsg = forkMsg || ('Fork detected: nodes disagree on hash or databaseHash at block ' + common + '.');
+              }
+            }
+            if (basis.refHiveBlockNumber != null && c.block.refHiveBlockNumber !== basis.refHiveBlockNumber) {
+              refWarn = refWarn || ('Hive reference block differs at sidechain block ' + common + '.');
+            }
+          });
+        }
+
+        if (forkMsg && refWarn) forkMsg += ' ' + refWarn;
+        else if (!forkMsg && refWarn) forkMsg = refWarn;
+
+        var rows = [];
+        latestResults.forEach(function (r) {
+          var row = {
+            label: nodeLabel(r.base) + (r.base === DEFAULT_RPC ? ' (primary)' : r.base === ALT_RPC ? ' (alternate)' : ''),
+            latest: r.ok ? r.latest : null,
+            lag: r.ok && highest ? (highest - r.latest) : null,
+            status: 'unreachable',
+            kind: 'fail'
+          };
+          if (!r.ok) {
+            rows.push(row);
+            return;
+          }
+          if (reachable.length < 2) {
+            row.status = 'reachable · no comparison';
+            row.kind = 'muted';
+            rows.push(row);
+            return;
+          }
+          var found = withBlock.filter(function (c) { return c.peer.base === r.base; })[0];
+          if (!found) {
+            row.status = 'reachable · compare failed';
+            row.kind = 'warn';
+            rows.push(row);
+            return;
+          }
+          if (!basis) {
+            row.status = 'reachable · inconclusive';
+            row.kind = 'warn';
+            rows.push(row);
+            return;
+          }
+          var same = found.block.hash === basis.hash && found.block.databaseHash === basis.databaseHash;
+          if (primaryCompared.length === 2 && PRIMARY_RPCS.indexOf(r.base) !== -1 &&
+              identityOf(primaryCompared[0].block) !== identityOf(primaryCompared[1].block)) same = false;
+          var refSame = basis.refHiveBlockNumber == null || found.block.refHiveBlockNumber === basis.refHiveBlockNumber;
+          if (!same) {
+            row.status = 'forked';
+            row.kind = 'fail';
+          } else if (!refSame) {
+            row.status = 'agrees · Hive ref differs';
+            row.kind = 'warn';
+          } else {
+            row.status = 'agrees';
+            row.kind = 'ok';
+          }
+          rows.push(row);
+        });
+
+        var note = 'Compared hash, databaseHash, and Hive reference at the highest common sidechain block';
+        if (common != null) note += ' (' + common + ')';
+        note += ' among reachable HTTPS nodes. Lag is in sidechain blocks.';
+        if (reachable.length < 2) note += ' Agreement not confirmed: fewer than two nodes responded.';
+        if (primaryCompared.length === 0 && reachable.length >= 2) note += ' No primary node was available; majority of remaining nodes was used when possible.';
+
+        agreeState.rows = rows;
+        agreeState.forkMsg = forkMsg;
+        agreeState.note = note;
+        renderAgreement();
+      } catch (e) {
+        agreeState.note = 'Node agreement check could not complete.';
+        renderAgreement();
+      } finally {
+        agreeState.running = false;
+        setSectionLoad('agree', false);
+      }
     }
 
     function renderAll(snapshot, stale) {
       setText(els.rpcInUse, snapshot.rpc + (rpcOverride ? ' (override)' : snapshot.rpc === ALT_RPC ? ' (fallback)' : ''));
-      if (snapshot.updatedAt) setText(els.lastUpdated, fmtClock(snapshot.updatedAt));
+      if (snapshot.updatedAt) setText(els.lastUpdated, fmtClock(snapshot.updatedAt) + (snapshot.fromCache ? ' (cached)' : ''));
       renderHealth(snapshot, stale);
       renderBlocks(snapshot.latest, snapshot.recent);
       renderWitnesses(snapshot.params, snapshot.witnesses);
@@ -1123,6 +2031,29 @@
       showErr(els.actErr, historyError || snapshot.activityError);
     }
 
+    function hashesDiverge(a, b) {
+      if (!a || !b) return false;
+      if (a.blockNumber != null && b.blockNumber != null && Number(a.blockNumber) !== Number(b.blockNumber)) return false;
+      if (a.hash && b.hash && a.hash !== b.hash) return true;
+      if (a.databaseHash && b.databaseHash && a.databaseHash !== b.databaseHash) return true;
+      return false;
+    }
+
+    function detectReset(base, latestRaw) {
+      var tip = readJson(lsGet(tipKey(base)));
+      var cachedSame = cache.get(Number(latestRaw.blockNumber));
+      if (cachedSame && hashesDiverge(cachedSame, latestRaw)) return true;
+      if (tip && tip.v === CACHE_VER) {
+        if (tip.blockNumber === Number(latestRaw.blockNumber) && hashesDiverge(tip, latestRaw)) return true;
+        if (Number(latestRaw.blockNumber) + 3 < Number(tip.blockNumber)) return true;
+      }
+      if (lastGood && lastGood.latest && lastGood.rpc === base) {
+        if (Number(latestRaw.blockNumber) + 3 < lastGood.latest.blockNumber) return true;
+        if (hashesDiverge(lastGood.latest, latestRaw) && Number(lastGood.latest.blockNumber) === Number(latestRaw.blockNumber)) return true;
+      }
+      return false;
+    }
+
     async function loadHistory(base, latestNum) {
       if (historyInFlight) {
         historyQueued = true;
@@ -1130,6 +2061,7 @@
       }
       historyInFlight = true;
       historySettled = false;
+      setSectionLoad('act', true, 'Loading history…');
       try {
         var windowStart = Date.now() - WINDOW_MS;
         var oldest = Math.max(1, latestNum - MAX_HISTORY + 1);
@@ -1137,7 +2069,7 @@
         while (cursor >= oldest) {
           var batch = [];
           var covered = false;
-          while (cursor >= oldest && batch.length < CONCURRENCY * 3) {
+          while (cursor >= oldest && batch.length < blockConcurrency * 3) {
             var cached = cache.get(cursor);
             if (cached) {
               var ts = parseUtc(cached.timestamp);
@@ -1151,7 +2083,7 @@
             cursor--;
           }
           if (batch.length) {
-            var historyErrors = await mapPool(batch, HISTORY_CONCURRENCY, function (num) {
+            var historyErrors = await mapPool(batch, blockConcurrency, function (num) {
               return fetchBlock(base, num);
             });
             if (historyErrors.length) throw historyErrors[0];
@@ -1185,7 +2117,7 @@
         }
         retry = retry.filter(function (num) { return num >= retryOldest; });
         if (retry.length) {
-          await mapPool(retry, HISTORY_CONCURRENCY, function (num) {
+          await mapPool(retry, blockConcurrency, function (num) {
             return fetchBlock(base, num);
           });
         }
@@ -1195,10 +2127,11 @@
         if (lastGood) renderActivity(lastGood.latest ? lastGood.latest.blockNumber : latestNum);
       } catch (err) {
         historySettled = true;
-        historyError = 'Activity is incomplete: ' + (err && err.message ? err.message : 'could not load historical blocks') + '. Retrying on the next refresh.';
+        historyError = 'Activity is incomplete: ' + String(err && err.message ? err.message : 'could not load historical blocks').replace(/[.]?$/, '.') + ' Retrying on the next refresh.';
         showErr(els.actErr, historyError);
       } finally {
         historyInFlight = false;
+        setSectionLoad('act', false);
         if (historyQueued) {
           historyQueued = false;
           if (lastGood && lastGood.latest) loadHistory(activeRpc, lastGood.latest.blockNumber);
@@ -1208,11 +2141,8 @@
       }
     }
 
-    async function refresh(manual) {
-      if (refreshInFlight) return;
-      refreshInFlight = true;
-      els.refreshBtn.disabled = true;
-      var snapshot = {
+    function liveSnapshot() {
+      return lastGood || {
         rpc: activeRpc,
         status: null,
         latest: null,
@@ -1225,16 +2155,43 @@
         activityError: '',
         updatedAt: new Date()
       };
+    }
+
+    async function refresh(manual) {
+      if (refreshInFlight) return;
+      refreshInFlight = true;
+      els.refreshBtn.disabled = true;
+      pendingLag = null;
+      liveLatestOk = false;
+      var snapshot = {
+        rpc: activeRpc,
+        status: null,
+        latest: null,
+        recent: lastGood ? lastGood.recent : [],
+        params: lastGood ? lastGood.params : null,
+        witnesses: lastGood ? lastGood.witnesses : null,
+        hive: lastGood ? lastGood.hive : null,
+        blockError: '',
+        witnessError: '',
+        activityError: '',
+        updatedAt: new Date(),
+        fromCache: false
+      };
       var errors = [];
 
       try {
         if (rpcOverride === false) {
-          setBanner('Invalid ?rpc= value. Only http/https URLs are allowed.', 'fail');
+          setBanner(els.banner, 'Invalid ?rpc= value. Only http/https URLs are allowed.', 'fail');
           applyStatusClass('fail');
           setText(els.statusLabel, 'FAILURE');
           setText(els.statusMsg, 'The rpc query parameter is not a valid http/https URL.');
           return;
         }
+
+        setSectionLoad('status', true, 'Refreshing…');
+        setSectionLoad('blocks', true, 'Refreshing…');
+        setSectionLoad('wit', true, 'Refreshing…');
+        checkAgreement();
 
         try {
           await resolveRpc();
@@ -1247,7 +2204,6 @@
         try {
           latestRaw = await chainRpc(activeRpc, 'getLatestBlockInfo', {});
           if (!latestRaw || latestRaw.blockNumber == null) throw new Error('empty latest block');
-          snapshot.latest = rememberBlock(latestRaw);
         } catch (err) {
           if (!rpcOverride) {
             try {
@@ -1255,20 +2211,49 @@
               snapshot.rpc = activeRpc;
               latestRaw = await chainRpc(activeRpc, 'getLatestBlockInfo', {});
               if (!latestRaw || latestRaw.blockNumber == null) throw new Error('empty latest block');
-              snapshot.latest = rememberBlock(latestRaw);
             } catch (fallbackErr) {
               snapshot.blockError = 'Latest block: ' + (fallbackErr.message || err.message || 'request failed');
               errors.push(snapshot.blockError);
+              latestRaw = null;
             }
           } else {
             snapshot.blockError = 'Latest block: ' + (err.message || 'request failed');
             errors.push(snapshot.blockError);
+            latestRaw = null;
           }
         }
         snapshot.rpc = activeRpc;
 
+        if (latestRaw) {
+          if (detectReset(activeRpc, latestRaw)) {
+            clearRpcCache(activeRpc);
+            historySettled = false;
+            expanded = Object.create(null);
+            expandParamApplied = false;
+          }
+          snapshot.latest = rememberBlock(latestRaw, activeRpc);
+          snapshot.recent = recentFromCache(snapshot.latest.blockNumber);
+          snapshot.fromCache = false;
+          liveLatestOk = true;
+          if (lastGood) {
+            snapshot.status = lastGood.status;
+            snapshot.params = lastGood.params;
+            snapshot.witnesses = lastGood.witnesses;
+            snapshot.hive = lastGood.hive;
+          }
+          lastGood = snapshot;
+          lastSuccessAt = Date.now();
+          renderAll(snapshot, false);
+          persistView(activeRpc, snapshot);
+        }
+
         var statusP = chainRpc(activeRpc, 'getStatus', {}).then(function (st) {
           snapshot.status = st;
+          if (lastGood) {
+            lastGood.status = st;
+            renderHealth(lastGood, false);
+            persistView(activeRpc, lastGood);
+          }
         }).catch(function (err) {
           errors.push('getStatus: ' + (err.message || 'request failed'));
         });
@@ -1282,45 +2267,78 @@
           if (!snapshot.params || !Array.isArray(snapshot.witnesses)) {
             throw new Error('unexpected witnesses payload');
           }
+          snapshot.witnessError = '';
+          if (lastGood) {
+            lastGood.params = snapshot.params;
+            lastGood.witnesses = snapshot.witnesses;
+            lastGood.witnessError = '';
+            renderWitnesses(lastGood.params, lastGood.witnesses);
+            persistView(activeRpc, lastGood);
+          }
         }).catch(function (err) {
           snapshot.witnessError = 'Witnesses: ' + (err.message || 'request failed');
-        });
+          showErr(els.witErr, snapshot.witnessError);
+          if (lastGood) lastGood.witnessError = snapshot.witnessError;
+        }).then(function () { setSectionLoad('wit', false); });
 
         var hiveP = hiveHead().then(function (h) {
           snapshot.hive = h;
+          if (lastGood) {
+            lastGood.hive = h;
+            renderHealth(lastGood, false);
+            persistView(activeRpc, lastGood);
+          }
         }).catch(function (err) {
           errors.push('Hive RPC: ' + (err.message || 'unavailable'));
+          if (lastGood) renderHealth(lastGood, false);
         });
 
         var recentP = snapshot.latest
           ? fetchRecentBlocks(activeRpc, snapshot.latest.blockNumber).then(function (rows) {
               snapshot.recent = rows;
+              if (lastGood) {
+                lastGood.recent = rows;
+                renderBlocks(lastGood.latest, lastGood.recent);
+              }
             }).catch(function (err) {
               snapshot.blockError = (snapshot.blockError ? snapshot.blockError + ' · ' : '') + 'Recent blocks: ' + (err.message || 'request failed');
+              showErr(els.blockErr, snapshot.blockError);
             })
           : Promise.resolve();
 
-        await Promise.all([statusP, witP, hiveP, recentP]);
+        if (snapshot.latest) loadHistory(activeRpc, snapshot.latest.blockNumber);
 
-        var coreOk = !!(snapshot.latest || snapshot.status);
+        await Promise.all([statusP, witP, hiveP, recentP]);
+        setSectionLoad('blocks', false);
+        setSectionLoad('status', false);
+
+        var coreOk = !!(liveLatestOk || snapshot.status);
         if (coreOk) {
+          if (!snapshot.latest && lastGood && lastGood.latest) {
+            snapshot.latest = lastGood.latest;
+            snapshot.recent = lastGood.recent;
+          }
+          snapshot.fromCache = false;
+          snapshot.updatedAt = new Date();
           lastGood = snapshot;
           lastSuccessAt = Date.now();
-          setBanner(errors.length ? errors.join(' · ') : '', errors.length ? 'warn' : '');
-          renderAll(snapshot, false);
-          if (snapshot.latest) loadHistory(activeRpc, snapshot.latest.blockNumber);
+          setBanner(els.banner, errors.length ? errors.join(' · ') : '', errors.length ? 'warn' : '');
+          renderAll(snapshot, !liveLatestOk);
+          if (pendingLag != null) recordLag(pendingLag);
+          persistView(activeRpc, snapshot);
         } else {
           var failMsg = errors.join(' · ') || 'Refresh failed';
-          if (lastGood) {
-            setBanner(failMsg, 'fail');
+          if (lastGood && (lastGood.latest || lastGood.status)) {
+            setBanner(els.banner, failMsg, 'fail');
             renderAll(lastGood, true);
-            setText(els.lastUpdated, fmtClock(new Date(lastSuccessAt)) + ' (stale)');
+            setText(els.lastUpdated, fmtClock(new Date(lastSuccessAt || Date.now())) + ' (stale)');
           } else {
-            setBanner('', 'fail');
+            setBanner(els.banner, '', 'fail');
             applyStatusClass('fail');
             setText(els.statusLabel, 'FAILURE');
             setText(els.statusMsg, snapshot.blockError || failMsg);
-            setText(els.blockRows.firstElementChild.firstElementChild, 'Blocks unavailable');
+            var first = els.blockRows.firstElementChild;
+            if (first && first.firstElementChild) setText(first.firstElementChild, 'Blocks unavailable');
             setText(els.actNote, 'Activity unavailable until the RPC responds.');
             setText(els.rpcInUse, activeRpc);
           }
@@ -1328,11 +2346,11 @@
       } catch (err) {
         var msg = err && err.message ? err.message : 'Refresh failed';
         if (lastGood) {
-          setBanner(msg, 'fail');
+          setBanner(els.banner, msg, 'fail');
           renderAll(lastGood, true);
-          setText(els.lastUpdated, fmtClock(new Date(lastSuccessAt)) + ' (stale)');
+          setText(els.lastUpdated, fmtClock(new Date(lastSuccessAt || Date.now())) + ' (stale)');
         } else {
-          setBanner(msg, 'fail');
+          setBanner(els.banner, msg, 'fail');
           applyStatusClass('fail');
           setText(els.statusLabel, 'FAILURE');
           setText(els.statusMsg, msg);
@@ -1340,6 +2358,9 @@
       } finally {
         refreshInFlight = false;
         els.refreshBtn.disabled = false;
+        setSectionLoad('status', false);
+        setSectionLoad('blocks', false);
+        setSectionLoad('wit', false);
         schedule();
       }
     }
@@ -1357,11 +2378,12 @@
     }
 
     function init() {
-      var q = parseQueryRpc();
+      var q = parseQuery();
       if (q.invalid) rpcOverride = false;
       else if (q.override) rpcOverride = q.base;
       else rpcOverride = null;
 
+      activeRpc = q.base || DEFAULT_RPC;
       els.rpcInput.value = q.base || DEFAULT_RPC;
       setText(els.rpcInUse, q.base || DEFAULT_RPC);
 
@@ -1370,13 +2392,24 @@
         ev.preventDefault();
         var base = normalizeRpcBase(els.rpcInput.value);
         if (!base) {
-          setBanner('RPC URL must be a valid http/https address.', 'fail');
+          setBanner(els.banner, 'RPC URL must be a valid http/https address.', 'fail');
           return;
         }
         applyRpcToPage(base);
       });
       els.rpcReset.addEventListener('click', function () { applyRpcToPage(null); });
 
+      if (rpcOverride !== false) {
+        var cached = hydrateFromStorage(activeRpc);
+        if (cached && (cached.latest || cached.status || cached.hive)) {
+          lastGood = cached;
+          lastSuccessAt = cached.updatedAt ? cached.updatedAt.getTime() : 0;
+          historySettled = false;
+          renderAll(cached, false);
+        }
+      }
+
+      checkAgreement();
       refresh(false);
     }
 
