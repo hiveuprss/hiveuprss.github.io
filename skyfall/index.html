@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Skyfall Testnet Monitor</title>
+  <meta name="description" content="Unofficial community monitor for the Skyfall testnet (cortex-testnet007). Data from public RPC.">
+  <meta name="robots" content="noindex">
+  <style>
+    :root {
+      --bg: #0c1016;
+      --card: #151b24;
+      --card-2: #1b2330;
+      --border: #2a3546;
+      --text: #e8eef7;
+      --muted: #9aa8bb;
+      --ok: #3dce7a;
+      --ok-dim: #1d4a32;
+      --warn: #e6b84d;
+      --warn-dim: #4a3c16;
+      --fail: #ef5d6a;
+      --fail-dim: #4a1f26;
+      --stale: #8b95a7;
+      --accent: #6cb6ff;
+      --bar: #4d9de0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.4;
+      min-height: 100%;
+    }
+
+    body { padding: 10px 16px 10px; }
+
+    .wrap {
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px 12px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .sub {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .header-meta {
+      text-align: right;
+      color: var(--muted);
+      font-size: 0.88rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .header-meta strong { color: var(--text); font-weight: 600; }
+
+    .banner {
+      display: none;
+      background: var(--fail-dim);
+      border: 1px solid var(--fail);
+      color: #ffd5d9;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-bottom: 12px;
+    }
+
+    .banner.show { display: block; }
+    .banner.warn {
+      background: var(--warn-dim);
+      border-color: var(--warn);
+      color: #ffe7b0;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 10px;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 12px;
+      min-width: 0;
+    }
+
+    .card h2 {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--muted);
+      font-weight: 650;
+      margin-bottom: 8px;
+    }
+
+    .status-card {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      gap: 14px 18px;
+      align-items: center;
+    }
+
+    .light {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--stale);
+      box-shadow: 0 0 0 6px rgba(139, 149, 167, 0.18);
+      flex-shrink: 0;
+    }
+
+    .status-card.ok .light { background: var(--ok); box-shadow: 0 0 0 6px rgba(61, 206, 122, 0.18); }
+    .status-card.warn .light { background: var(--warn); box-shadow: 0 0 0 6px rgba(230, 184, 77, 0.18); }
+    .status-card.fail .light { background: var(--fail); box-shadow: 0 0 0 6px rgba(239, 93, 106, 0.18); }
+    .status-card.stale .light { background: var(--stale); box-shadow: 0 0 0 6px rgba(139, 149, 167, 0.18); }
+
+    .status-label {
+      font-size: 1.35rem;
+      font-weight: 750;
+    }
+
+    .status-msg { color: var(--muted); margin-top: 2px; }
+
+    .status-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 18px;
+      justify-content: flex-end;
+    }
+
+    .metric { min-width: 120px; }
+    .metric .k { color: var(--muted); font-size: 0.78rem; }
+    .metric .v { font-size: 1.05rem; font-weight: 650; font-variant-numeric: tabular-nums; }
+
+    .kv {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 16px;
+    }
+
+    .kv .k { color: var(--muted); font-size: 0.78rem; }
+    .kv .v { font-weight: 650; font-variant-numeric: tabular-nums; word-break: break-word; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 6px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 4px 10px;
+      border-bottom: 1px solid var(--border);
+      font-variant-numeric: tabular-nums;
+    }
+
+    th { color: var(--muted); font-weight: 600; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.04em; }
+    td.num, th.num { text-align: right; }
+
+    .note {
+      color: var(--muted);
+      font-size: 0.84rem;
+      margin-top: 8px;
+    }
+
+    .err {
+      color: #ffb3ba;
+      font-size: 0.86rem;
+      margin-top: 8px;
+    }
+
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+
+    .chip {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.82rem;
+    }
+
+    .activity {
+      grid-column: 1 / -1;
+      display: grid;
+      grid-template-columns: 1.2fr 0.9fr 0.9fr;
+      gap: 14px;
+    }
+
+    .chart {
+      display: flex;
+      align-items: flex-end;
+      gap: 6px;
+      height: 84px;
+      margin-top: 6px;
+    }
+
+    .bar-col {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-end;
+      height: 100%;
+      min-width: 0;
+    }
+
+    .bar {
+      width: 100%;
+      max-width: 28px;
+      background: var(--bar);
+      border-radius: 4px 4px 0 0;
+      min-height: 2px;
+    }
+
+    .bar-label {
+      color: var(--muted);
+      font-size: 0.68rem;
+      margin-top: 4px;
+      white-space: nowrap;
+    }
+
+    .rank { list-style: none; }
+    .rank li {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 3px 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.9rem;
+    }
+
+    .rank .name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .rank .count { color: var(--muted); font-variant-numeric: tabular-nums; }
+
+    button, input, summary {
+      min-height: 44px;
+      min-width: 44px;
+    }
+
+    button {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font: inherit;
+      cursor: pointer;
+    }
+
+    button:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.6; cursor: default; }
+
+    details.rpc {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0 12px;
+    }
+
+    details.rpc summary {
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+      color: var(--muted);
+      font-size: 0.92rem;
+    }
+
+    .rpc:not([open]) .rpc-form { display: none; }
+    details.rpc[open] { padding-bottom: 12px; }
+    #rpcInUse { margin-left: 6px; font-weight: 400; overflow-wrap: anywhere; }
+    .rpc-form {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 4px;
+    }
+
+    .rpc-form input {
+      flex: 1 1 240px;
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font: inherit;
+    }
+
+    footer {
+      color: var(--muted);
+      font-size: 0.86rem;
+      margin-top: 8px;
+      text-align: center;
+    }
+
+    details.rpc { margin-top: 8px; }
+
+    .loading { color: var(--muted); }
+
+    @media (max-width: 980px) {
+      .grid, .activity, .status-card { grid-template-columns: 1fr; }
+      .header-meta, .status-metrics { text-align: left; justify-content: flex-start; align-items: flex-start; }
+      .status-card { align-items: start; }
+    }
+
+    @media (max-width: 560px) {
+      body { padding: 12px; }
+      h1 { font-size: 1.25rem; }
+      .kv { grid-template-columns: 1fr; }
+      .chart { height: 100px; }
+    }
+    .activity { gap: 24px; }
+    @media (min-width: 981px) {
+      header { align-items: center; margin-bottom: 8px; }
+      .header-meta { flex-direction: row; align-items: center; gap: 12px; }
+      th, td { padding-top: 2px; padding-bottom: 2px; }
+    }
+    @media (min-width: 981px) and (max-height: 950px) {
+      .card { padding: 8px 12px; }
+      .card h2 { margin-bottom: 5px; }
+      footer { margin-top: 6px; }
+    }
+    @media (max-width: 980px) {
+      .status-card { grid-template-columns: auto 1fr; gap: 10px 14px; }
+      .status-metrics { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
+      .metric { min-width: 0; }
+      .header-meta { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+      .wit-note { display: none; }
+      #witNote { display: none; }
+    }
+    @media (max-width: 560px) {
+      .kv { grid-template-columns: 1fr 1fr; }
+      td, th { padding-left: 3px; padding-right: 3px; }
+      .banner { overflow-wrap: anywhere; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>Skyfall Testnet Monitor</h1>
+        <p class="sub">Chain <span id="chainHint">cortex-testnet007</span> · refreshes every 10 seconds</p>
+      </div>
+      <div class="header-meta">
+        
+        <div>Last updated: <strong id="lastUpdated">—</strong></div>
+        <div class="header-actions">
+          <button type="button" id="refreshBtn">Refresh now</button>
+        </div>
+      </div>
+    </header>
+
+    <div id="banner" class="banner" role="alert"></div>
+
+    <div class="grid">
+      <section id="statusCard" class="card status-card" aria-live="polite">
+        <div class="light" aria-hidden="true"></div>
+        <div>
+          <div id="statusLabel" class="status-label">Loading</div>
+          <div id="statusMsg" class="status-msg">Fetching public RPC data…</div>
+        </div>
+        <div class="status-metrics">
+          <div class="metric">
+            <div class="k">Node parse lag</div>
+            <div class="v" id="parseLag">—</div>
+          </div>
+          <div class="metric">
+            <div class="k">Latest sidechain lag</div>
+            <div class="v" id="sideLag">—</div>
+          </div>
+          <div class="metric">
+            <div class="k">Hive head</div>
+            <div class="v" id="hiveHead">—</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Latest sidechain block</h2>
+        <div class="kv">
+          <div><div class="k">Block</div><div class="v" id="latestNum">—</div></div>
+          <div><div class="k">Hive ref block</div><div class="v" id="latestRef">—</div></div>
+          <div><div class="k">Time (local)</div><div class="v" id="latestTs">—</div></div>
+          <div><div class="k">Transactions</div><div class="v" id="latestTx">—</div></div>
+        </div>
+        <div id="blockErr" class="err" hidden></div>
+        <table>
+          <thead>
+            <tr><th>Block</th><th class="num">Hive ref</th><th>Time (local)</th><th class="num">Tx</th></tr>
+          </thead>
+          <tbody id="blockRows">
+            <tr><td colspan="4" class="loading">Loading recent blocks…</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="card">
+        <h2>Witnesses</h2>
+        <div class="kv">
+          <div><div class="k">Active top witnesses</div><div class="v" id="witActive">—</div></div>
+          <div><div class="k">Enabled / registered</div><div class="v" id="witCounts">—</div></div>
+          <div><div class="k">Current round witness</div><div class="v" id="witCurrent">—</div></div>
+          <div><div class="k">Round</div><div class="v" id="witRound">—</div></div>
+        </div>
+        <p class="note" id="witNote">Top enabled witnesses by approval weight fill the active set; one extra backup slot is chosen from the remaining enabled witnesses.</p>
+        <div class="chips" id="witChips"></div>
+        <div id="witErr" class="err" hidden></div>
+      </section>
+
+      <section class="card activity">
+        <div>
+          <h2>Recent activity</h2>
+          <div class="kv">
+            <div><div class="k">Tx / min (avg, last 10 min)</div><div class="v" id="txAvg">—</div></div>
+            <div><div class="k">Window coverage</div><div class="v" id="txCover">—</div></div>
+          </div>
+          <div class="chart" id="chart" aria-label="Transactions per minute"></div>
+          <p class="note" id="actNote">Loading older blocks in the background…</p>
+          <div id="actErr" class="err" hidden></div>
+        </div>
+        <div>
+          <h2>Top contract actions</h2>
+          <ul class="rank" id="topActions"><li class="loading">—</li></ul>
+        </div>
+        <div>
+          <h2>Top senders</h2>
+          <ul class="rank" id="topSenders"><li class="loading">—</li></ul>
+        </div>
+      </section>
+    </div>
+
+    <details class="rpc">
+      <summary><span>RPC settings</span><strong id="rpcInUse">—</strong></summary>
+      <form class="rpc-form" id="rpcForm">
+        <input id="rpcInput" name="rpc" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://89-167-38-206.sslip.io" aria-label="RPC base URL">
+        <button type="submit">Use RPC</button>
+        <button type="button" id="rpcReset">Reset default</button>
+      </form>
+      <p class="note">Only http/https base URLs. <code>/blockchain</code> and <code>/contracts</code> are appended. A custom <code>?rpc=</code> value disables automatic fallback.</p>
+    </details>
+
+    <footer>Community monitor · data from public RPC</footer>
+  </div>
+
+  <script>
+  (function () {
+    'use strict';
+
+    var DEFAULT_RPC = 'https://89-167-38-206.sslip.io';
+    var ALT_RPC = 'https://skyfall.thecrazygm.com/rpc';
+    var EXPECTED_CHAIN = 'cortex-testnet007';
+    var HIVE_RPCS = [
+      'https://api.hive.blog',
+      'https://api.deathwing.me',
+      'https://api.openhive.network'
+    ];
+    var REFRESH_MS = 10000;
+    var TIMEOUT_MS = 8000;
+    var CONCURRENCY = 4;
+    var HISTORY_CONCURRENCY = 3;
+    var MAX_HISTORY = 200;
+    var MAX_INFLIGHT = 4;
+    var RECENT_BLOCKS = 10;
+    var WINDOW_MS = 10 * 60 * 1000;
+    var OK_LAG_BLOCKS = 20;
+    var WARN_LAG_BLOCKS = 100;
+    var HIVE_BLOCK_SEC = 3;
+
+    var cache = new Map();
+    var refreshInFlight = false;
+    var historyInFlight = false;
+    var historyQueued = false;
+    var historySettled = false;
+    var historyError = '';
+    var inflight = 0;
+    var slotWaiters = [];
+    var timer = null;
+    var lastGood = null;
+    var lastSuccessAt = 0;
+    var activeRpc = DEFAULT_RPC;
+    var rpcOverride = null;
+    var hiveRpcUsed = HIVE_RPCS[0];
+
+    var els = {};
+    [
+      'rpcInUse', 'lastUpdated', 'banner', 'statusCard', 'statusLabel', 'statusMsg',
+      'parseLag', 'sideLag', 'hiveHead', 'latestNum', 'latestRef', 'latestTs', 'latestTx',
+      'blockRows', 'blockErr', 'witActive', 'witCounts', 'witCurrent', 'witRound',
+      'witChips', 'witErr', 'witNote', 'txAvg', 'txCover', 'chart', 'actNote', 'actErr',
+      'topActions', 'topSenders', 'refreshBtn', 'rpcForm', 'rpcInput', 'rpcReset', 'chainHint'
+    ].forEach(function (id) { els[id] = document.getElementById(id); });
+
+    function setText(el, value) {
+      el.textContent = value == null ? '—' : String(value);
+    }
+
+    function showErr(el, msg) {
+      if (!msg) {
+        el.hidden = true;
+        el.textContent = '';
+        return;
+      }
+      el.hidden = false;
+      el.textContent = msg;
+    }
+
+    function setBanner(msg, kind) {
+      if (!msg) {
+        els.banner.className = 'banner';
+        els.banner.textContent = '';
+        return;
+      }
+      els.banner.className = 'banner show' + (kind === 'warn' ? ' warn' : '');
+      els.banner.textContent = msg;
+    }
+
+    function normalizeRpcBase(raw) {
+      if (raw == null) return null;
+      var s = String(raw).trim();
+      if (!s) return null;
+      var url;
+      try { url = new URL(s); } catch (e) { return null; }
+      if (url.protocol !== 'http:' && url.protocol !== 'https:') return null;
+      if (url.username || url.password) return null;
+      var path = url.pathname.replace(/\/+$/, '');
+      if (/\/blockchain$/i.test(path)) path = path.slice(0, -'/blockchain'.length);
+      else if (/\/contracts$/i.test(path)) path = path.slice(0, -'/contracts'.length);
+      path = path.replace(/\/+$/, '');
+      return url.origin + path;
+    }
+
+    function parseQueryRpc() {
+      var params = new URLSearchParams(window.location.search);
+      if (!params.has('rpc')) return { override: false, base: null, invalid: false };
+      var raw = params.get('rpc');
+      var base = normalizeRpcBase(raw);
+      if (!base) return { override: true, base: null, invalid: true, raw: raw };
+      return { override: true, base: base, invalid: false };
+    }
+
+    function parseUtc(ts) {
+      if (ts == null || ts === '') return null;
+      var s = String(ts);
+      if (!/[zZ]|[+-]\d\d:\d\d$/.test(s)) s += 'Z';
+      var d = new Date(s);
+      return isNaN(d.getTime()) ? null : d;
+    }
+
+    function fmtUtc(ts) {
+      var d = parseUtc(ts);
+      if (!d) return ts ? String(ts) : '—';
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+    }
+
+    function fmtClock(d) {
+      if (!d) return '—';
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit', timeZoneName: 'short' });
+    }
+
+    function fmtLag(blocks, seconds) {
+      if (blocks == null || !isFinite(blocks)) return '—';
+      var b = Math.max(0, Math.round(blocks));
+      var sec = seconds == null || !isFinite(seconds) ? b * HIVE_BLOCK_SEC : Math.max(0, Math.round(seconds));
+      return b + ' blocks · ' + sec + ' s';
+    }
+
+    function weightOf(row) {
+      var aw = row && row.approvalWeight;
+      if (aw && typeof aw === 'object' && aw.$numberDecimal != null) return Number(aw.$numberDecimal);
+      var n = Number(aw);
+      return isFinite(n) ? n : 0;
+    }
+
+    function timeoutError() {
+      var err = new Error('Request timed out');
+      err.name = 'TimeoutError';
+      return err;
+    }
+
+    function acquireSlot() {
+      if (inflight < MAX_INFLIGHT) {
+        inflight++;
+        return Promise.resolve();
+      }
+      return new Promise(function (resolve) {
+        slotWaiters.push(resolve);
+      });
+    }
+
+    function releaseSlot() {
+      var next = slotWaiters.shift();
+      if (next) next();
+      else inflight = Math.max(0, inflight - 1);
+    }
+
+    async function postJson(url, body) {
+      await acquireSlot();
+      var ctrl = new AbortController();
+      var timerId = setTimeout(function () { ctrl.abort(); }, TIMEOUT_MS);
+      try {
+        var res = await fetch(url, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body),
+          signal: ctrl.signal,
+          cache: 'no-store'
+        });
+        if (!res.ok) throw new Error('HTTP ' + res.status);
+        var data = await res.json();
+        if (data && data.error) {
+          var msg = data.error.message || 'RPC error';
+          throw new Error(msg);
+        }
+        return data ? data.result : null;
+      } catch (err) {
+        if (err && err.name === 'AbortError') throw timeoutError();
+        if (err instanceof TypeError) throw new Error('Could not reach ' + new URL(url).host + ' (network, CORS, or RPC error).');
+        throw err;
+      } finally {
+        clearTimeout(timerId);
+        releaseSlot();
+      }
+    }
+
+    function chainRpc(base, method, params) {
+      return postJson(base + '/blockchain', {
+        jsonrpc: '2.0',
+        id: 1,
+        method: method,
+        params: params || {}
+      });
+    }
+
+    function contractRpc(base, method, params) {
+      return postJson(base + '/contracts', {
+        jsonrpc: '2.0',
+        id: 1,
+        method: method,
+        params: params
+      });
+    }
+
+    async function hiveHead() {
+      var lastErr = null;
+      for (var i = 0; i < HIVE_RPCS.length; i++) {
+        try {
+          var result = await postJson(HIVE_RPCS[i], {
+            jsonrpc: '2.0',
+            id: 1,
+            method: 'condenser_api.get_dynamic_global_properties',
+            params: []
+          });
+          if (!result || result.head_block_number == null) throw new Error('Hive head missing');
+          hiveRpcUsed = HIVE_RPCS[i];
+          return {
+            head: Number(result.head_block_number),
+            time: result.time,
+            rpc: HIVE_RPCS[i]
+          };
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('Hive RPC unavailable');
+    }
+
+    async function probeRpc(base) {
+      var latest = await chainRpc(base, 'getLatestBlockInfo', {});
+      if (!latest || latest.blockNumber == null) throw new Error('Latest block unavailable');
+      return latest;
+    }
+
+    async function resolveRpc() {
+      if (rpcOverride) {
+        activeRpc = rpcOverride;
+        return activeRpc;
+      }
+      activeRpc = DEFAULT_RPC;
+      return activeRpc;
+    }
+
+    async function fallbackIfNeeded(err) {
+      if (rpcOverride) throw err;
+      try {
+        await probeRpc(ALT_RPC);
+        activeRpc = ALT_RPC;
+        cache.clear();
+        historySettled = false;
+        return activeRpc;
+      } catch (altErr) {
+        activeRpc = DEFAULT_RPC;
+        throw err;
+      }
+    }
+
+    async function mapPool(items, limit, worker) {
+      var idx = 0;
+      var errors = [];
+      async function run() {
+        while (idx < items.length) {
+          var my = idx++;
+          try {
+            await worker(items[my], my);
+          } catch (err) {
+            errors.push(err);
+          }
+        }
+      }
+      var n = Math.max(1, Math.min(limit, items.length || 1));
+      var runners = [];
+      for (var i = 0; i < n; i++) runners.push(run());
+      await Promise.all(runners);
+      return errors;
+    }
+
+    function summarizeBlock(block) {
+      var txs = Array.isArray(block.transactions) ? block.transactions : [];
+      var actions = Object.create(null);
+      var senders = Object.create(null);
+      for (var i = 0; i < txs.length; i++) {
+        var tx = txs[i] || {};
+        var action = String(tx.contract || '?') + '.' + String(tx.action || '?');
+        var sender = String(tx.sender || '?');
+        actions[action] = (actions[action] || 0) + 1;
+        senders[sender] = (senders[sender] || 0) + 1;
+      }
+      return {
+        blockNumber: Number(block.blockNumber),
+        refHiveBlockNumber: block.refHiveBlockNumber == null ? null : Number(block.refHiveBlockNumber),
+        timestamp: block.timestamp || null,
+        txCount: txs.length,
+        actions: actions,
+        senders: senders
+      };
+    }
+
+    function rememberBlock(block) {
+      if (!block || block.blockNumber == null) return null;
+      var summary = summarizeBlock(block);
+      cache.set(summary.blockNumber, summary);
+      return summary;
+    }
+
+    function pruneCache(latestNum) {
+      var minKeep = latestNum - MAX_HISTORY + 1;
+      cache.forEach(function (_v, k) {
+        if (k < minKeep) cache.delete(k);
+      });
+    }
+
+    async function fetchBlock(base, num) {
+      if (cache.has(num)) return cache.get(num);
+      var lastErr = null;
+      for (var attempt = 0; attempt < 2; attempt++) {
+        try {
+          var block = await chainRpc(base, 'getBlockInfo', { blockNumber: num });
+          if (!block) return null;
+          return rememberBlock(block);
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('block fetch failed');
+    }
+
+    async function fetchRecentBlocks(base, latestNum) {
+      var nums = [];
+      for (var n = latestNum; n > latestNum - RECENT_BLOCKS && n >= 1; n--) nums.push(n);
+      var missing = nums.filter(function (n) { return !cache.has(n); });
+      await mapPool(missing, HISTORY_CONCURRENCY, function (n) { return fetchBlock(base, n); });
+      return nums.map(function (n) { return cache.get(n) || null; });
+    }
+
+    function lagLevel(blocks) {
+      if (blocks == null || !isFinite(blocks)) return 'fail';
+      if (blocks <= OK_LAG_BLOCKS) return 'ok';
+      if (blocks <= WARN_LAG_BLOCKS) return 'warn';
+      return 'fail';
+    }
+
+    function applyStatusClass(level) {
+      els.statusCard.className = 'card status-card ' + level;
+    }
+
+    function renderBlocks(latest, recent) {
+      if (!latest) {
+        setText(els.latestNum, '—');
+        setText(els.latestRef, '—');
+        setText(els.latestTs, '—');
+        setText(els.latestTx, '—');
+        return;
+      }
+      setText(els.latestNum, latest.blockNumber);
+      setText(els.latestRef, latest.refHiveBlockNumber);
+      setText(els.latestTs, fmtUtc(latest.timestamp));
+      setText(els.latestTx, latest.txCount);
+
+      els.blockRows.textContent = '';
+      var rows = recent && recent.length ? recent : [latest];
+      rows.forEach(function (row) {
+        var tr = document.createElement('tr');
+        var c1 = document.createElement('td');
+        var c2 = document.createElement('td');
+        var c3 = document.createElement('td');
+        var c4 = document.createElement('td');
+        c2.className = 'num';
+        c4.className = 'num';
+        if (!row) {
+          setText(c1, 'missing');
+          setText(c2, '—');
+          setText(c3, '—');
+          setText(c4, '—');
+        } else {
+          setText(c1, row.blockNumber);
+          setText(c2, row.refHiveBlockNumber);
+          setText(c3, fmtUtc(row.timestamp));
+          setText(c4, row.txCount);
+        }
+        tr.appendChild(c1); tr.appendChild(c2); tr.appendChild(c3); tr.appendChild(c4);
+        els.blockRows.appendChild(tr);
+      });
+    }
+
+    function renderWitnesses(params, rows) {
+      els.witChips.textContent = '';
+      if (!params || !Array.isArray(rows)) {
+        setText(els.witActive, '—');
+        setText(els.witCounts, '—');
+        setText(els.witCurrent, '—');
+        setText(els.witRound, '—');
+        return;
+      }
+      var registered = rows.length;
+      var enabledRows = rows.filter(function (w) { return w && w.enabled === true; });
+      enabledRows.sort(function (a, b) {
+        var dw = weightOf(b) - weightOf(a);
+        if (dw !== 0) return dw;
+        return String(a.account || '').localeCompare(String(b.account || ''));
+      });
+      var topN = Number(params.numberOfTopWitnesses);
+      if (!isFinite(topN) || topN < 0) topN = 0;
+      var slots = Number(params.numberOfWitnessSlots);
+      var active = enabledRows.slice(0, topN);
+      setText(els.witActive, active.length + ' / ' + topN);
+      setText(els.witCounts, enabledRows.length + ' enabled · ' + registered + ' registered');
+      setText(els.witCurrent, params.currentWitness || '—');
+      setText(els.witRound, params.round == null ? '—' : params.round);
+
+      var note = 'The ' + topN + ' top enabled witnesses by approval weight are always selected';
+      if (isFinite(slots)) note += '; ' + slots + ' slots include one backup from the remaining enabled witnesses';
+      note += '.';
+      setText(els.witNote, note);
+
+      active.forEach(function (w, i) {
+        var chip = document.createElement('span');
+        chip.className = 'chip';
+        chip.textContent = (i + 1) + '. ' + String(w.account || '?');
+        els.witChips.appendChild(chip);
+      });
+    }
+
+    function topEntries(map, limit) {
+      return Object.keys(map).map(function (k) {
+        return { name: k, count: map[k] };
+      }).sort(function (a, b) {
+        if (b.count !== a.count) return b.count - a.count;
+        return a.name.localeCompare(b.name);
+      }).slice(0, limit);
+    }
+
+    function renderRank(listEl, items) {
+      listEl.textContent = '';
+      if (!items.length) {
+        var empty = document.createElement('li');
+        empty.className = 'loading';
+        empty.textContent = 'No transactions in this window';
+        listEl.appendChild(empty);
+        return;
+      }
+      items.forEach(function (item) {
+        var li = document.createElement('li');
+        var name = document.createElement('span');
+        var count = document.createElement('span');
+        name.className = 'name';
+        count.className = 'count';
+        name.textContent = item.name;
+        count.textContent = String(item.count);
+        li.appendChild(name);
+        li.appendChild(count);
+        listEl.appendChild(li);
+      });
+    }
+
+    function renderActivity(latestNum) {
+      showErr(els.actErr, historyError);
+      els.chart.textContent = '';
+      if (latestNum == null) {
+        setText(els.txAvg, '—');
+        setText(els.txCover, '—');
+        renderRank(els.topActions, []);
+        renderRank(els.topSenders, []);
+        return;
+      }
+
+      var now = Date.now();
+      var windowStart = now - WINDOW_MS;
+      var oldestWanted = Math.max(1, latestNum - MAX_HISTORY + 1);
+      var covered = [];
+      var missing = 0;
+      var hitCap = false;
+      var sawOlder = false;
+
+      for (var n = latestNum; n >= oldestWanted; n--) {
+        var row = cache.get(n);
+        if (!row) {
+          if (historyError) break;
+          if (historySettled && !historyInFlight) missing++;
+          continue;
+        }
+        var t = parseUtc(row.timestamp);
+        if (t && t.getTime() < windowStart) {
+          sawOlder = true;
+          break;
+        }
+        covered.push(row);
+      }
+      if (historySettled && !historyInFlight && !sawOlder && latestNum - oldestWanted + 1 >= MAX_HISTORY) hitCap = true;
+
+      var buckets = [];
+      var startMinute = windowStart;
+      for (var i = 0; i < 10; i++) {
+        buckets.push({ start: startMinute + i * 60000, tx: 0 });
+      }
+
+      var actions = Object.create(null);
+      var senders = Object.create(null);
+      var totalTx = 0;
+      covered.forEach(function (row) {
+        totalTx += row.txCount;
+        var t = parseUtc(row.timestamp);
+        if (t) {
+          var idx = Math.floor((t.getTime() - startMinute) / 60000);
+          if (idx >= 0) buckets[Math.min(idx, buckets.length - 1)].tx += row.txCount;
+          
+        }
+        Object.keys(row.actions).forEach(function (k) { actions[k] = (actions[k] || 0) + row.actions[k]; });
+        Object.keys(row.senders).forEach(function (k) { senders[k] = (senders[k] || 0) + row.senders[k]; });
+      });
+
+      var maxTx = 1;
+      buckets.forEach(function (b) { if (b.tx > maxTx) maxTx = b.tx; });
+      buckets.forEach(function (b, i) {
+        var col = document.createElement('div');
+        col.className = 'bar-col';
+        var bar = document.createElement('div');
+        bar.className = 'bar';
+        bar.style.height = Math.max(2, Math.round((b.tx / maxTx) * 62)) + 'px';
+        bar.title = b.tx + ' tx';
+        var lab = document.createElement('div');
+        lab.className = 'bar-label';
+        lab.textContent = i === 9 ? 'now' : '-' + (10 - i) + 'm';
+        col.appendChild(bar);
+        col.appendChild(lab);
+        els.chart.appendChild(col);
+      });
+
+      setText(els.txAvg, (totalTx / 10).toFixed(1) + ' tx/min · ' + totalTx + ' tx');
+      var coverBits = covered.length + (historyInFlight ? ' blocks so far' : ' blocks');
+      if (missing) coverBits += ' · ' + missing + ' missing';
+      if (hitCap) coverBits += ' · capped at ' + MAX_HISTORY;
+      if (historyInFlight || !historySettled) coverBits += ' · loading';
+      else if (!sawOlder && covered.length) coverBits += ' · partial window';
+      else if (sawOlder) coverBits += ' · full 10 min';
+      setText(els.txCover, coverBits);
+
+      var note = 'Sidechain blocks appear only when a Hive block includes at least one ssc-' + EXPECTED_CHAIN + ' transaction.';
+      if (historyInFlight || !historySettled) note += ' Older activity is still loading.';
+      else if (historyError) note += ' Activity figures are partial.';
+      else if (hitCap || missing) note += ' Activity figures are partial.';
+      setText(els.actNote, note);
+
+      renderRank(els.topActions, topEntries(actions, 5));
+      renderRank(els.topSenders, topEntries(senders, 5));
+    }
+
+    function renderHealth(snapshot, stale) {
+      var hive = snapshot.hive;
+      var status = snapshot.status;
+      var latest = snapshot.latest;
+      var chainWarn = status && status.chainId && status.chainId !== EXPECTED_CHAIN;
+
+      if (status && status.chainId) setText(els.chainHint, status.chainId);
+
+      var hiveHeadNum = hive ? hive.head : null;
+      var hiveTime = hive ? parseUtc(hive.time) : null;
+      setText(els.hiveHead, hiveHeadNum == null ? 'unavailable' : hiveHeadNum);
+
+      var parseLagBlocks = null;
+      var usedParsed = false;
+      if (status && status.lastParsedHiveBlockNumber != null && hiveHeadNum != null) {
+        parseLagBlocks = hiveHeadNum - Number(status.lastParsedHiveBlockNumber);
+        usedParsed = true;
+      } else if (latest && latest.refHiveBlockNumber != null && hiveHeadNum != null) {
+        parseLagBlocks = hiveHeadNum - Number(latest.refHiveBlockNumber);
+      }
+
+      var parseLagSec = parseLagBlocks == null ? null : Math.max(0, parseLagBlocks) * HIVE_BLOCK_SEC;
+      setText(els.parseLag, usedParsed || parseLagBlocks != null ? fmtLag(parseLagBlocks, parseLagSec) : '—');
+
+      var sideBlocks = null;
+      var sideSec = null;
+      if (latest && latest.refHiveBlockNumber != null && hiveHeadNum != null) {
+        sideBlocks = hiveHeadNum - Number(latest.refHiveBlockNumber);
+      }
+      var latestTime = latest ? parseUtc(latest.timestamp) : null;
+      if (hiveTime && latestTime) sideSec = (hiveTime.getTime() - latestTime.getTime()) / 1000;
+      else if (latestTime) sideSec = (Date.now() - latestTime.getTime()) / 1000;
+      setText(els.sideLag, sideBlocks == null && sideSec == null ? '—' : fmtLag(sideBlocks == null ? 0 : sideBlocks, sideSec));
+
+      var level = lagLevel(parseLagBlocks);
+      var label = 'OK';
+      var msg = 'Node is keeping up with Hive.';
+
+      if (!hive) {
+        level = latest ? 'warn' : 'fail';
+        label = latest ? 'WARNING' : 'FAILURE';
+        msg = 'Hive head is unavailable, so lag cannot be confirmed.';
+      } else if (!latest && !status) {
+        level = 'fail';
+        label = 'FAILURE';
+        msg = 'Skyfall RPC did not return chain status or a latest block.';
+      } else if (level === 'ok') {
+        var idle = sideBlocks != null && sideBlocks > OK_LAG_BLOCKS;
+        if (idle && usedParsed) {
+          label = 'OK';
+          msg = 'Idle but synced: the node is parsing current Hive blocks, and the latest sidechain block is older because no ssc-' + EXPECTED_CHAIN + ' transactions were included recently.';
+        } else if (!usedParsed) {
+          msg = 'getStatus is unavailable; lag is estimated from the latest sidechain block’s Hive reference.';
+        } else {
+          msg = 'Node is parsing current Hive blocks.';
+        }
+      } else if (level === 'warn') {
+        label = 'WARNING';
+        msg = usedParsed
+          ? 'Node parse lag is elevated versus Hive head.'
+          : 'Latest sidechain Hive reference is behind; getStatus was unavailable, so a quiet chain cannot be distinguished from delay.';
+      } else {
+        label = 'FAILURE';
+        msg = usedParsed
+          ? 'Node appears stalled: last parsed Hive block is far behind Hive head.'
+          : 'Latest sidechain block is far behind Hive head, and getStatus was unavailable.';
+      }
+
+      if (chainWarn) {
+        if (level === 'ok') level = 'warn';
+        label = level === 'fail' ? 'FAILURE' : 'WARNING';
+        msg = 'RPC chainId is ' + status.chainId + ', expected ' + EXPECTED_CHAIN + '. ' + msg;
+      }
+
+      if (!latest && status) {
+        if (level === 'ok') {
+          level = 'warn';
+          label = 'WARNING';
+        }
+        msg = 'Latest sidechain block is unavailable. ' + msg;
+      }
+
+      if (stale) {
+        applyStatusClass('stale');
+        setText(els.statusLabel, 'STALE');
+        setText(els.statusMsg, 'Last refresh failed; showing previous data. ' + msg);
+      } else {
+        applyStatusClass(level);
+        setText(els.statusLabel, label);
+        setText(els.statusMsg, msg);
+      }
+    }
+
+    function renderAll(snapshot, stale) {
+      setText(els.rpcInUse, snapshot.rpc + (rpcOverride ? ' (override)' : snapshot.rpc === ALT_RPC ? ' (fallback)' : ''));
+      if (snapshot.updatedAt) setText(els.lastUpdated, fmtClock(snapshot.updatedAt));
+      renderHealth(snapshot, stale);
+      renderBlocks(snapshot.latest, snapshot.recent);
+      renderWitnesses(snapshot.params, snapshot.witnesses);
+      renderActivity(snapshot.latest ? snapshot.latest.blockNumber : null);
+      showErr(els.blockErr, snapshot.blockError);
+      showErr(els.witErr, snapshot.witnessError);
+      showErr(els.actErr, historyError || snapshot.activityError);
+    }
+
+    async function loadHistory(base, latestNum) {
+      if (historyInFlight) {
+        historyQueued = true;
+        return;
+      }
+      historyInFlight = true;
+      historySettled = false;
+      try {
+        var windowStart = Date.now() - WINDOW_MS;
+        var oldest = Math.max(1, latestNum - MAX_HISTORY + 1);
+        var cursor = latestNum;
+        while (cursor >= oldest) {
+          var batch = [];
+          var covered = false;
+          while (cursor >= oldest && batch.length < CONCURRENCY * 3) {
+            var cached = cache.get(cursor);
+            if (cached) {
+              var ts = parseUtc(cached.timestamp);
+              if (ts && ts.getTime() < windowStart) {
+                covered = true;
+                break;
+              }
+            } else {
+              batch.push(cursor);
+            }
+            cursor--;
+          }
+          if (batch.length) {
+            var historyErrors = await mapPool(batch, HISTORY_CONCURRENCY, function (num) {
+              return fetchBlock(base, num);
+            });
+            if (historyErrors.length) throw historyErrors[0];
+            if (lastGood) renderActivity(lastGood.latest ? lastGood.latest.blockNumber : latestNum);
+          }
+          if (covered) break;
+          if (!batch.length && cursor >= oldest) {
+            var edge = cache.get(cursor);
+            var edgeTs = edge ? parseUtc(edge.timestamp) : null;
+            if (edgeTs && edgeTs.getTime() < windowStart) break;
+            cursor--;
+          }
+        }
+        var retry = [];
+        var retryOldest = latestNum;
+        for (var miss = latestNum; miss >= oldest; miss--) {
+          var have = cache.get(miss);
+          if (!have) {
+            retry.push(miss);
+            retryOldest = miss;
+            continue;
+          }
+          var haveTs = parseUtc(have.timestamp);
+          retryOldest = miss;
+          if (haveTs && haveTs.getTime() < windowStart) break;
+        }
+        retry = retry.filter(function (num) { return num >= retryOldest; });
+        if (retry.length) {
+          await mapPool(retry, HISTORY_CONCURRENCY, function (num) {
+            return fetchBlock(base, num);
+          });
+        }
+        pruneCache(latestNum);
+        historyError = '';
+        historySettled = true;
+        if (lastGood) renderActivity(lastGood.latest ? lastGood.latest.blockNumber : latestNum);
+      } catch (err) {
+        historySettled = true;
+        historyError = 'Activity is incomplete: ' + (err && err.message ? err.message : 'could not load historical blocks') + '. Retrying on the next refresh.';
+        showErr(els.actErr, historyError);
+      } finally {
+        historyInFlight = false;
+        if (historyQueued) {
+          historyQueued = false;
+          if (lastGood && lastGood.latest) loadHistory(activeRpc, lastGood.latest.blockNumber);
+        } else if (lastGood) {
+          renderActivity(lastGood.latest ? lastGood.latest.blockNumber : null);
+        }
+      }
+    }
+
+    async function refresh(manual) {
+      if (refreshInFlight) return;
+      refreshInFlight = true;
+      els.refreshBtn.disabled = true;
+      var snapshot = {
+        rpc: activeRpc,
+        status: null,
+        latest: null,
+        recent: [],
+        params: null,
+        witnesses: null,
+        hive: null,
+        blockError: '',
+        witnessError: '',
+        activityError: '',
+        updatedAt: new Date()
+      };
+      var errors = [];
+
+      try {
+        if (rpcOverride === false) {
+          setBanner('Invalid ?rpc= value. Only http/https URLs are allowed.', 'fail');
+          applyStatusClass('fail');
+          setText(els.statusLabel, 'FAILURE');
+          setText(els.statusMsg, 'The rpc query parameter is not a valid http/https URL.');
+          return;
+        }
+
+        try {
+          await resolveRpc();
+        } catch (err) {
+          errors.push('Skyfall RPC: ' + (err.message || 'unreachable'));
+        }
+        snapshot.rpc = activeRpc;
+
+        var latestRaw = null;
+        try {
+          latestRaw = await chainRpc(activeRpc, 'getLatestBlockInfo', {});
+          if (!latestRaw || latestRaw.blockNumber == null) throw new Error('empty latest block');
+          snapshot.latest = rememberBlock(latestRaw);
+        } catch (err) {
+          if (!rpcOverride) {
+            try {
+              await fallbackIfNeeded(err);
+              snapshot.rpc = activeRpc;
+              latestRaw = await chainRpc(activeRpc, 'getLatestBlockInfo', {});
+              if (!latestRaw || latestRaw.blockNumber == null) throw new Error('empty latest block');
+              snapshot.latest = rememberBlock(latestRaw);
+            } catch (fallbackErr) {
+              snapshot.blockError = 'Latest block: ' + (fallbackErr.message || err.message || 'request failed');
+              errors.push(snapshot.blockError);
+            }
+          } else {
+            snapshot.blockError = 'Latest block: ' + (err.message || 'request failed');
+            errors.push(snapshot.blockError);
+          }
+        }
+        snapshot.rpc = activeRpc;
+
+        var statusP = chainRpc(activeRpc, 'getStatus', {}).then(function (st) {
+          snapshot.status = st;
+        }).catch(function (err) {
+          errors.push('getStatus: ' + (err.message || 'request failed'));
+        });
+
+        var witP = Promise.all([
+          contractRpc(activeRpc, 'findOne', { contract: 'witnesses', table: 'params', query: {} }),
+          contractRpc(activeRpc, 'find', { contract: 'witnesses', table: 'witnesses', query: {}, limit: 1000 })
+        ]).then(function (pair) {
+          snapshot.params = pair[0];
+          snapshot.witnesses = pair[1];
+          if (!snapshot.params || !Array.isArray(snapshot.witnesses)) {
+            throw new Error('unexpected witnesses payload');
+          }
+        }).catch(function (err) {
+          snapshot.witnessError = 'Witnesses: ' + (err.message || 'request failed');
+        });
+
+        var hiveP = hiveHead().then(function (h) {
+          snapshot.hive = h;
+        }).catch(function (err) {
+          errors.push('Hive RPC: ' + (err.message || 'unavailable'));
+        });
+
+        var recentP = snapshot.latest
+          ? fetchRecentBlocks(activeRpc, snapshot.latest.blockNumber).then(function (rows) {
+              snapshot.recent = rows;
+            }).catch(function (err) {
+              snapshot.blockError = (snapshot.blockError ? snapshot.blockError + ' · ' : '') + 'Recent blocks: ' + (err.message || 'request failed');
+            })
+          : Promise.resolve();
+
+        await Promise.all([statusP, witP, hiveP, recentP]);
+
+        var coreOk = !!(snapshot.latest || snapshot.status);
+        if (coreOk) {
+          lastGood = snapshot;
+          lastSuccessAt = Date.now();
+          setBanner(errors.length ? errors.join(' · ') : '', errors.length ? 'warn' : '');
+          renderAll(snapshot, false);
+          if (snapshot.latest) loadHistory(activeRpc, snapshot.latest.blockNumber);
+        } else {
+          var failMsg = errors.join(' · ') || 'Refresh failed';
+          if (lastGood) {
+            setBanner(failMsg, 'fail');
+            renderAll(lastGood, true);
+            setText(els.lastUpdated, fmtClock(new Date(lastSuccessAt)) + ' (stale)');
+          } else {
+            setBanner('', 'fail');
+            applyStatusClass('fail');
+            setText(els.statusLabel, 'FAILURE');
+            setText(els.statusMsg, snapshot.blockError || failMsg);
+            setText(els.blockRows.firstElementChild.firstElementChild, 'Blocks unavailable');
+            setText(els.actNote, 'Activity unavailable until the RPC responds.');
+            setText(els.rpcInUse, activeRpc);
+          }
+        }
+      } catch (err) {
+        var msg = err && err.message ? err.message : 'Refresh failed';
+        if (lastGood) {
+          setBanner(msg, 'fail');
+          renderAll(lastGood, true);
+          setText(els.lastUpdated, fmtClock(new Date(lastSuccessAt)) + ' (stale)');
+        } else {
+          setBanner(msg, 'fail');
+          applyStatusClass('fail');
+          setText(els.statusLabel, 'FAILURE');
+          setText(els.statusMsg, msg);
+        }
+      } finally {
+        refreshInFlight = false;
+        els.refreshBtn.disabled = false;
+        schedule();
+      }
+    }
+
+    function schedule() {
+      if (timer) clearTimeout(timer);
+      timer = setTimeout(function () { refresh(false); }, REFRESH_MS);
+    }
+
+    function applyRpcToPage(base) {
+      var url = new URL(window.location.href);
+      if (!base) url.searchParams.delete('rpc');
+      else url.searchParams.set('rpc', base);
+      window.location.assign(url.toString());
+    }
+
+    function init() {
+      var q = parseQueryRpc();
+      if (q.invalid) rpcOverride = false;
+      else if (q.override) rpcOverride = q.base;
+      else rpcOverride = null;
+
+      els.rpcInput.value = q.base || DEFAULT_RPC;
+      setText(els.rpcInUse, q.base || DEFAULT_RPC);
+
+      els.refreshBtn.addEventListener('click', function () { refresh(true); });
+      els.rpcForm.addEventListener('submit', function (ev) {
+        ev.preventDefault();
+        var base = normalizeRpcBase(els.rpcInput.value);
+        if (!base) {
+          setBanner('RPC URL must be a valid http/https address.', 'fail');
+          return;
+        }
+        applyRpcToPage(base);
+      });
+      els.rpcReset.addEventListener('click', function () { applyRpcToPage(null); });
+
+      refresh(false);
+    }
+
+    init();
+  })();
+  </script>
+</body>
+</html>
