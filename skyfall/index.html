@@ -250,7 +250,35 @@
       gap: 14px;
     }
 
-    .agree-card { grid-column: 1 / -1; }
+    .agree-card, .wit-card { grid-column: 1 / -1; }
+
+    .wit-table { font-size: 0.86rem; margin-top: 8px; }
+    .wit-table th, .wit-table td { white-space: nowrap; }
+    .wit-table td.acct { white-space: normal; overflow-wrap: anywhere; min-width: 7.5rem; }
+    .wit-table tr.wit-sched td { background: rgba(108, 182, 255, 0.10); }
+    .wit-table tr.wit-current td { background: rgba(61, 206, 122, 0.18); font-weight: 650; }
+    .wit-role-top { color: var(--ok); font-weight: 650; }
+    .wit-role-bak { color: var(--accent); }
+    .wit-role-sel { color: var(--warn); font-weight: 650; }
+    .wit-role-off { color: var(--muted); }
+    .wit-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      margin-top: 8px;
+      color: var(--muted);
+      font-size: 0.82rem;
+    }
+    .wit-legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .wit-swatch {
+      width: 12px;
+      height: 12px;
+      border-radius: 3px;
+      border: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .wit-swatch.sched { background: rgba(108, 182, 255, 0.35); }
+    .wit-swatch.cur { background: rgba(61, 206, 122, 0.45); }
 
     .chart {
       display: flex;
@@ -425,8 +453,7 @@
       .status-metrics { grid-column: 1 / -1; display: grid; grid-template-columns: 1fr 1fr; }
       .metric { min-width: 0; }
       .header-meta { width: 100%; flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: space-between; }
-      .wit-note { display: none; }
-      #witNote { display: none; }
+      .wit-note { display: block; }
     }
     @media (max-width: 560px) {
       .kv { grid-template-columns: 1fr 1fr; }
@@ -530,7 +557,7 @@
         </div>
       </section>
 
-      <section class="card">
+      <section class="card wit-card">
         <h2>Witnesses <span id="witLoad" class="sec-load"></span></h2>
         <div class="kv">
           <div><div class="k">Active top witnesses</div><div class="v" id="witActive">—</div></div>
@@ -538,8 +565,30 @@
           <div><div class="k">Current round witness</div><div class="v" id="witCurrent">—</div></div>
           <div><div class="k">Round</div><div class="v" id="witRound">—</div></div>
         </div>
-        <p class="note" id="witNote">Top enabled witnesses by approval weight fill the active set; one extra backup slot is chosen from the remaining enabled witnesses.</p>
-        <div class="chips" id="witChips"></div>
+        <p class="note" id="witNote">Top enabled witnesses by approval weight fill the active set; remaining backup slots are chosen by weighted lottery from the other eligible enabled witnesses.</p>
+        <div class="table-scroll">
+          <table class="wit-table">
+            <thead>
+              <tr>
+                <th class="num">#</th>
+                <th>Account</th>
+                <th>Role</th>
+                <th class="num">Weight</th>
+                <th>Enabled</th>
+                <th class="num">Last verified round</th>
+                <th class="num">Missed</th>
+              </tr>
+            </thead>
+            <tbody id="witRows">
+              <tr><td colspan="7" class="loading">Loading witnesses…</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="wit-legend" id="witLegend">
+          <span><i class="wit-swatch sched" aria-hidden="true"></i> Scheduled this round</span>
+          <span><i class="wit-swatch cur" aria-hidden="true"></i> Current round witness</span>
+        </div>
+        <p class="note" id="witHint">All Backup witnesses are eligible for the lottery. Backup · selected is the backup scheduled for this round.</p>
         <div id="witErr" class="err" hidden></div>
       </section>
 
@@ -618,6 +667,7 @@
     var HIVE_BLOCK_SEC = 3;
     var CACHE_VER = 2;
     var CACHE_PREFIX = 'skyfallmon.v2.';
+    var WIT_REFRESH_MS = 45000;
     var PREFER_CONCURRENCY = 6;
     var MIN_CONCURRENCY = 2;
     var LAG_HIST = 30;
@@ -647,13 +697,14 @@
     var cacheOk = true;
     var pendingLag = null;
     var liveLatestOk = false;
+    var lastWitFetchAt = 0;
 
     var els = {};
     [
       'rpcInUse', 'lastUpdated', 'banner', 'forkBanner', 'statusCard', 'statusLabel', 'statusMsg', 'statusLoad',
       'parseLag', 'sideLag', 'hiveHead', 'ironclad', 'latestNum', 'latestRef', 'latestTs', 'latestTx',
       'blockRows', 'blockErr', 'blockLoad', 'witActive', 'witCounts', 'witCurrent', 'witRound',
-      'witChips', 'witErr', 'witNote', 'witLoad', 'txAvg', 'txCover', 'txFail', 'txFailRate',
+      'witRows', 'witErr', 'witNote', 'witHint', 'witLoad', 'txAvg', 'txCover', 'txFail', 'txFailRate',
       'chart', 'actNote', 'actErr', 'actLoad', 'topActions', 'topSenders', 'topErrors',
       'agreeRows', 'agreeNote', 'agreeLoad', 'refreshBtn', 'rpcForm', 'rpcInput', 'rpcReset',
       'chainHint', 'spark'
@@ -887,6 +938,47 @@
       return packed;
     }
 
+    function isIpLiteral(value) {
+      var s = String(value || '').trim();
+      if (!s) return false;
+      if (/^\d{1,3}(?:\.\d{1,3}){3}$/.test(s)) return true;
+      if (s.indexOf(':') !== -1 && /^[0-9a-fA-F:.]+$/.test(s)) return true;
+      return false;
+    }
+
+    function safeDomain(value) {
+      if (value == null || value === '') return null;
+      var s = String(value).trim();
+      if (!s || isIpLiteral(s)) return null;
+      if (!/^[A-Za-z0-9.-]+$/.test(s)) return null;
+      return s;
+    }
+
+    function publicWitness(w) {
+      if (!w || typeof w !== 'object') return null;
+      return {
+        account: w.account,
+        approvalWeight: w.approvalWeight,
+        enabled: w.enabled === true,
+        missedRounds: w.missedRounds,
+        missedRoundsInARow: w.missedRoundsInARow,
+        lastRoundVerified: w.lastRoundVerified,
+        lastBlockVerified: w.lastBlockVerified,
+        domain: safeDomain(w.domain)
+      };
+    }
+
+    function publicSchedule(rows) {
+      if (!Array.isArray(rows)) return null;
+      return rows.map(function (s) {
+        return {
+          witness: s && s.witness,
+          blockNumber: s && s.blockNumber != null ? Number(s.blockNumber) : null,
+          round: s && s.round != null ? Number(s.round) : null
+        };
+      }).filter(function (s) { return !!s.witness; });
+    }
+
     function persistView(base, snapshot) {
       if (!snapshot) return;
       var view = {
@@ -896,9 +988,9 @@
         status: snapshot.status || null,
         hive: snapshot.hive || null,
         params: snapshot.params || null,
-        witnesses: Array.isArray(snapshot.witnesses) ? snapshot.witnesses.map(function (w) {
-          return { account: w.account, approvalWeight: w.approvalWeight, enabled: w.enabled };
-        }) : null,
+        witnesses: Array.isArray(snapshot.witnesses) ? snapshot.witnesses.map(publicWitness).filter(Boolean) : null,
+        schedule: publicSchedule(snapshot.schedule),
+        scheduleKnown: snapshot.scheduleKnown === true,
         latestNum: snapshot.latest ? snapshot.latest.blockNumber : null
       };
       lsSet(viewKey(base), JSON.stringify(view));
@@ -961,7 +1053,9 @@
         latest: latest,
         recent: recent,
         params: view.params || null,
-        witnesses: view.witnesses || null,
+        witnesses: Array.isArray(view.witnesses) ? view.witnesses.map(publicWitness).filter(Boolean) : null,
+        schedule: publicSchedule(view.schedule),
+        scheduleKnown: view.scheduleKnown === true && Array.isArray(view.schedule),
         hive: view.hive || null,
         blockError: '',
         witnessError: '',
@@ -1060,6 +1154,57 @@
         method: method,
         params: params
       }, mainPool, false);
+    }
+
+    function witnessRpcBases() {
+      if (rpcOverride) return [rpcOverride];
+      if (agreeState.forkMsg) return [activeRpc];
+      return [ALT_RPC, DEFAULT_RPC];
+    }
+
+    async function fetchWitnessBundle() {
+      var bases = witnessRpcBases();
+      var lastErr = null;
+      for (var i = 0; i < bases.length; i++) {
+        try {
+          var base = bases[i];
+          var pair = await Promise.all([
+            contractRpc(base, 'findOne', { contract: 'witnesses', table: 'params', query: {} }),
+            contractRpc(base, 'find', { contract: 'witnesses', table: 'witnesses', query: {}, limit: 1000 })
+          ]);
+          var params = pair[0];
+          var witnesses = pair[1];
+          if (!params || !Array.isArray(witnesses)) throw new Error('unexpected witnesses payload');
+          var schedule = null;
+          var scheduleKnown = false;
+          var scheduleError = '';
+          if (params.round != null) {
+            try {
+              var rows = await contractRpc(base, 'find', {
+                contract: 'witnesses',
+                table: 'schedules',
+                query: { round: params.round },
+                limit: 1000
+              });
+              if (!Array.isArray(rows)) throw new Error('unexpected schedule payload');
+              schedule = publicSchedule(rows);
+              scheduleKnown = true;
+            } catch (schErr) {
+              scheduleError = 'Schedule: ' + (schErr.message || 'request failed');
+            }
+          }
+          return {
+            params: params,
+            witnesses: witnesses.map(publicWitness).filter(Boolean),
+            schedule: schedule,
+            scheduleKnown: scheduleKnown,
+            scheduleError: scheduleError
+          };
+        } catch (err) {
+          lastErr = err;
+        }
+      }
+      throw lastErr || new Error('witness fetch failed');
     }
 
     async function hiveHead() {
@@ -1459,42 +1604,134 @@
       });
     }
 
-    function renderWitnesses(params, rows) {
-      els.witChips.textContent = '';
+    function fmtWeight(row) {
+      var n = weightOf(row);
+      if (!isFinite(n)) return '—';
+      return n.toLocaleString(undefined, { maximumFractionDigits: 5 });
+    }
+
+    function cmpWitness(a, b) {
+      var dw = weightOf(b) - weightOf(a);
+      if (dw !== 0) return dw;
+      return String(a.account || '').localeCompare(String(b.account || ''));
+    }
+
+    function renderWitnesses(params, rows, schedule, scheduleKnown) {
       if (!params || !Array.isArray(rows)) {
         setText(els.witActive, '—');
         setText(els.witCounts, '—');
         setText(els.witCurrent, '—');
         setText(els.witRound, '—');
+        if (els.witRows && !els.witRows.querySelector('.loading')) {
+          els.witRows.textContent = '';
+          var empty = document.createElement('tr');
+          var td = document.createElement('td');
+          td.colSpan = 7;
+          td.className = 'loading';
+          td.textContent = 'Witness data unavailable.';
+          empty.appendChild(td);
+          els.witRows.appendChild(empty);
+        }
         return;
       }
       var registered = rows.length;
       var enabledRows = rows.filter(function (w) { return w && w.enabled === true; });
-      enabledRows.sort(function (a, b) {
-        var dw = weightOf(b) - weightOf(a);
-        if (dw !== 0) return dw;
-        return String(a.account || '').localeCompare(String(b.account || ''));
-      });
+      var eligible = enabledRows.filter(function (w) { return weightOf(w) > 0; }).slice().sort(cmpWitness);
       var topN = Number(params.numberOfTopWitnesses);
       if (!isFinite(topN) || topN < 0) topN = 0;
       var slots = Number(params.numberOfWitnessSlots);
-      var active = enabledRows.slice(0, topN);
+      var backupSlots = isFinite(slots) ? Math.max(0, slots - topN) : 0;
+      var topSet = Object.create(null);
+      eligible.slice(0, topN).forEach(function (w) { topSet[String(w.account || '')] = true; });
+      var active = eligible.slice(0, topN);
       setText(els.witActive, active.length + ' / ' + topN);
       setText(els.witCounts, enabledRows.length + ' enabled · ' + registered + ' registered');
       setText(els.witCurrent, params.currentWitness || '—');
       setText(els.witRound, params.round == null ? '—' : params.round);
 
-      var note = 'The ' + topN + ' top enabled witnesses by approval weight are always selected';
-      if (isFinite(slots)) note += '; ' + slots + ' slots include one backup from the remaining enabled witnesses';
-      note += '.';
+      var note = 'The ' + topN + ' top eligible witnesses (enabled and approval weight > 0) are always selected';
+      if (isFinite(slots)) {
+        note += '; ' + backupSlots + ' of ' + slots + ' slots ' + (backupSlots === 1 ? 'is' : 'are') + ' filled by weighted lottery from the remaining eligible witnesses';
+      }
+      note += '. Disabled or zero-weight witnesses are not eligible.';
       setText(els.witNote, note);
 
-      active.forEach(function (w, i) {
-        var chip = document.createElement('span');
-        chip.className = 'chip';
-        chip.textContent = (i + 1) + '. ' + String(w.account || '?');
-        els.witChips.appendChild(chip);
+      var scheduled = Object.create(null);
+      var selectedBackup = Object.create(null);
+      if (scheduleKnown && Array.isArray(schedule)) {
+        schedule.forEach(function (s) {
+          if (!s || !s.witness) return;
+          var name = String(s.witness);
+          scheduled[name] = true;
+          if (!topSet[name]) selectedBackup[name] = true;
+        });
+      }
+
+      var sorted = rows.slice().sort(cmpWitness);
+      els.witRows.textContent = '';
+      sorted.forEach(function (w, i) {
+        var account = String(w.account || '?');
+        var tr = document.createElement('tr');
+        if (params.currentWitness && account === String(params.currentWitness)) tr.className = 'wit-current';
+        else if (scheduled[account]) tr.className = 'wit-sched';
+
+        var rank = document.createElement('td');
+        var acct = document.createElement('td');
+        var role = document.createElement('td');
+        var weight = document.createElement('td');
+        var en = document.createElement('td');
+        var last = document.createElement('td');
+        var missed = document.createElement('td');
+        rank.className = 'num';
+        weight.className = 'num';
+        last.className = 'num';
+        missed.className = 'num';
+        acct.className = 'acct';
+
+        var roleText = '—';
+        var roleClass = 'wit-role-off';
+        if (w.enabled !== true) {
+          roleText = 'Disabled';
+        } else if (!(weightOf(w) > 0)) {
+          roleText = 'Ineligible';
+        } else if (topSet[account]) {
+          roleText = 'Top';
+          roleClass = 'wit-role-top';
+        } else {
+          roleText = selectedBackup[account] ? 'Backup · selected' : 'Backup';
+          roleClass = selectedBackup[account] ? 'wit-role-sel' : 'wit-role-bak';
+        }
+        role.className = roleClass;
+
+        setText(rank, i + 1);
+        setText(acct, account);
+        if (w.domain) acct.title = w.domain;
+        setText(role, roleText);
+        setText(weight, fmtWeight(w));
+        setText(en, w.enabled === true ? 'yes' : 'no');
+        setText(last, w.lastRoundVerified == null || w.lastRoundVerified === '' ? '—' : w.lastRoundVerified);
+        if (w.lastBlockVerified != null && w.lastBlockVerified !== '') {
+          last.title = 'Last block ' + String(w.lastBlockVerified);
+        }
+        var missText = w.missedRounds == null ? '—' : String(w.missedRounds);
+        if (w.missedRoundsInARow != null && Number(w.missedRoundsInARow) > 0) {
+          missText += ' (' + w.missedRoundsInARow + ' in a row)';
+        }
+        setText(missed, missText);
+
+        tr.appendChild(rank);
+        tr.appendChild(acct);
+        tr.appendChild(role);
+        tr.appendChild(weight);
+        tr.appendChild(en);
+        tr.appendChild(last);
+        tr.appendChild(missed);
+        els.witRows.appendChild(tr);
       });
+
+      var hint = 'All Backup witnesses are eligible for the lottery. Backup · selected is the backup scheduled for this round.';
+      if (!scheduleKnown) hint += ' Current-round schedule is unavailable, so no backup is marked as selected.';
+      setText(els.witHint, hint);
     }
 
     function topEntries(map, limit) {
@@ -2024,7 +2261,7 @@
       if (snapshot.updatedAt) setText(els.lastUpdated, fmtClock(snapshot.updatedAt) + (snapshot.fromCache ? ' (cached)' : ''));
       renderHealth(snapshot, stale);
       renderBlocks(snapshot.latest, snapshot.recent);
-      renderWitnesses(snapshot.params, snapshot.witnesses);
+      renderWitnesses(snapshot.params, snapshot.witnesses, snapshot.schedule, snapshot.scheduleKnown);
       renderActivity(snapshot.latest ? snapshot.latest.blockNumber : null);
       showErr(els.blockErr, snapshot.blockError);
       showErr(els.witErr, snapshot.witnessError);
@@ -2149,6 +2386,8 @@
         recent: [],
         params: null,
         witnesses: null,
+        schedule: null,
+        scheduleKnown: false,
         hive: null,
         blockError: '',
         witnessError: '',
@@ -2170,6 +2409,8 @@
         recent: lastGood ? lastGood.recent : [],
         params: lastGood ? lastGood.params : null,
         witnesses: lastGood ? lastGood.witnesses : null,
+        schedule: lastGood ? lastGood.schedule : null,
+        scheduleKnown: lastGood ? lastGood.scheduleKnown === true : false,
         hive: lastGood ? lastGood.hive : null,
         blockError: '',
         witnessError: '',
@@ -2239,6 +2480,8 @@
             snapshot.status = lastGood.status;
             snapshot.params = lastGood.params;
             snapshot.witnesses = lastGood.witnesses;
+            snapshot.schedule = lastGood.schedule;
+            snapshot.scheduleKnown = lastGood.scheduleKnown === true;
             snapshot.hive = lastGood.hive;
           }
           lastGood = snapshot;
@@ -2258,28 +2501,50 @@
           errors.push('getStatus: ' + (err.message || 'request failed'));
         });
 
-        var witP = Promise.all([
-          contractRpc(activeRpc, 'findOne', { contract: 'witnesses', table: 'params', query: {} }),
-          contractRpc(activeRpc, 'find', { contract: 'witnesses', table: 'witnesses', query: {}, limit: 1000 })
-        ]).then(function (pair) {
-          snapshot.params = pair[0];
-          snapshot.witnesses = pair[1];
-          if (!snapshot.params || !Array.isArray(snapshot.witnesses)) {
-            throw new Error('unexpected witnesses payload');
-          }
-          snapshot.witnessError = '';
-          if (lastGood) {
-            lastGood.params = snapshot.params;
-            lastGood.witnesses = snapshot.witnesses;
-            lastGood.witnessError = '';
-            renderWitnesses(lastGood.params, lastGood.witnesses);
-            persistView(activeRpc, lastGood);
-          }
-        }).catch(function (err) {
-          snapshot.witnessError = 'Witnesses: ' + (err.message || 'request failed');
+        var skipWitnessRefresh = !manual && lastWitFetchAt && (Date.now() - lastWitFetchAt) < WIT_REFRESH_MS && lastGood && lastGood.params && Array.isArray(lastGood.witnesses);
+        var witP;
+        if (skipWitnessRefresh) {
+          snapshot.params = lastGood.params;
+          snapshot.witnesses = lastGood.witnesses;
+          snapshot.schedule = lastGood.schedule;
+          snapshot.scheduleKnown = lastGood.scheduleKnown === true;
+          snapshot.witnessError = lastGood.witnessError || '';
+          renderWitnesses(snapshot.params, snapshot.witnesses, snapshot.schedule, snapshot.scheduleKnown);
           showErr(els.witErr, snapshot.witnessError);
-          if (lastGood) lastGood.witnessError = snapshot.witnessError;
-        }).then(function () { setSectionLoad('wit', false); });
+          setSectionLoad('wit', false);
+          witP = Promise.resolve();
+        } else {
+          witP = fetchWitnessBundle().then(function (bundle) {
+            snapshot.params = bundle.params;
+            snapshot.witnesses = bundle.witnesses;
+            if (bundle.scheduleKnown) {
+              snapshot.schedule = bundle.schedule;
+              snapshot.scheduleKnown = true;
+            } else if (lastGood && lastGood.scheduleKnown && lastGood.params && lastGood.params.round === bundle.params.round) {
+              snapshot.schedule = lastGood.schedule;
+              snapshot.scheduleKnown = true;
+            } else {
+              snapshot.schedule = null;
+              snapshot.scheduleKnown = false;
+            }
+            snapshot.witnessError = bundle.scheduleKnown ? '' : (bundle.scheduleError || '');
+            lastWitFetchAt = Date.now();
+            if (lastGood) {
+              lastGood.params = snapshot.params;
+              lastGood.witnesses = snapshot.witnesses;
+              lastGood.schedule = snapshot.schedule;
+              lastGood.scheduleKnown = snapshot.scheduleKnown;
+              lastGood.witnessError = snapshot.witnessError;
+              renderWitnesses(lastGood.params, lastGood.witnesses, lastGood.schedule, lastGood.scheduleKnown);
+              showErr(els.witErr, lastGood.witnessError);
+              persistView(activeRpc, lastGood);
+            }
+          }).catch(function (err) {
+            snapshot.witnessError = 'Witnesses: ' + (err.message || 'request failed');
+            showErr(els.witErr, snapshot.witnessError);
+            if (lastGood) lastGood.witnessError = snapshot.witnessError;
+          }).then(function () { setSectionLoad('wit', false); });
+        }
 
         var hiveP = hiveHead().then(function (h) {
           snapshot.hive = h;
