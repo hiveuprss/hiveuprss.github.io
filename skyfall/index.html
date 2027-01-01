@@ -496,6 +496,14 @@
     .wit-sort::after { content: " ⇅"; opacity: 0.65; white-space: pre; }
     th[aria-sort="descending"] .wit-sort::after { content: " ↓"; opacity: 1; }
     th[aria-sort="ascending"] .wit-sort::after { content: " ↑"; opacity: 1; }
+    @media (max-width: 560px) {
+      .wit-table { font-size: 0.8rem; }
+      .wit-table th, .wit-table td { padding-left: 4px; padding-right: 4px; }
+      .wit-table td.acct { min-width: 6.5rem; overflow-wrap: normal; }
+      .wit-table th#witHeadRounds { white-space: normal; }
+      .wit-table th#witHeadRounds .wit-sort { white-space: normal; font-size: 0.7rem; padding: 4px 2px; width: 68px; line-height: 1.2; text-align: right; }
+      .wit-table th:first-child, .wit-table td:first-child { padding-left: 0; }
+    }
   </style>
 </head>
 <body>
