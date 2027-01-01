@@ -254,6 +254,27 @@
 
     .wit-table { font-size: 0.86rem; margin-top: 8px; }
     .wit-table th, .wit-table td { white-space: nowrap; }
+    .wit-sort {
+      min-height: 44px;
+      min-width: 44px;
+      background: transparent;
+      color: inherit;
+      border: 0;
+      border-radius: 8px;
+      padding: 4px 8px;
+      font: inherit;
+      text-transform: inherit;
+      letter-spacing: inherit;
+      font-weight: inherit;
+    }
+    .wit-table th.num .wit-sort {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-end;
+    }
+    .wit-sort:hover, .wit-sort:focus-visible { color: var(--accent); }
+    .wit-sort:focus-visible { outline: 1px solid var(--accent); }
     .wit-table td.acct { white-space: normal; overflow-wrap: anywhere; min-width: 7.5rem; }
     .wit-table tr.wit-sched td { background: rgba(108, 182, 255, 0.10); }
     .wit-table tr.wit-current td { background: rgba(61, 206, 122, 0.18); font-weight: 650; }
@@ -472,6 +493,9 @@
     @media (max-width: 560px) {
       .ironclad-metric { grid-column: 1 / -1; }
     }
+    .wit-sort::after { content: " ⇅"; opacity: 0.65; white-space: pre; }
+    th[aria-sort="descending"] .wit-sort::after { content: " ↓"; opacity: 1; }
+    th[aria-sort="ascending"] .wit-sort::after { content: " ↑"; opacity: 1; }
   </style>
 </head>
 <body>
@@ -573,14 +597,19 @@
                 <th class="num">#</th>
                 <th>Account</th>
                 <th>Role</th>
-                <th class="num">Weight</th>
+                <th class="num" id="witHeadRounds" aria-sort="none">
+                  <button type="button" class="wit-sort" id="witSortRounds" aria-label="Sort by rounds proposed" title="Verified rounds in which this witness was the proposing signer">Rounds proposed</button>
+                </th>
+                <th class="num" id="witHeadWeight" aria-sort="descending">
+                  <button type="button" class="wit-sort" id="witSortWeight" aria-label="Sort by weight">Weight</button>
+                </th>
                 <th>Enabled</th>
                 <th class="num">Last verified round</th>
                 <th class="num">Missed</th>
               </tr>
             </thead>
             <tbody id="witRows">
-              <tr><td colspan="7" class="loading">Loading witnesses…</td></tr>
+              <tr><td colspan="8" class="loading">Loading witnesses…</td></tr>
             </tbody>
           </table>
         </div>
@@ -589,6 +618,7 @@
           <span><i class="wit-swatch cur" aria-hidden="true"></i> Current round witness</span>
         </div>
         <p class="note" id="witHint">All Backup witnesses are eligible for the lottery. Backup · selected is the backup scheduled for this round.</p>
+        <p class="note">Rounds proposed counts the verified rounds each witness proposed. The chain does not keep a total of co-signatures.</p>
         <div id="witErr" class="err" hidden></div>
       </section>
 
@@ -698,13 +728,16 @@
     var pendingLag = null;
     var liveLatestOk = false;
     var lastWitFetchAt = 0;
+    var witSortKey = 'weight';
+    var witSortDir = 'desc';
 
     var els = {};
     [
       'rpcInUse', 'lastUpdated', 'banner', 'forkBanner', 'statusCard', 'statusLabel', 'statusMsg', 'statusLoad',
       'parseLag', 'sideLag', 'hiveHead', 'ironclad', 'latestNum', 'latestRef', 'latestTs', 'latestTx',
       'blockRows', 'blockErr', 'blockLoad', 'witActive', 'witCounts', 'witCurrent', 'witRound',
-      'witRows', 'witErr', 'witNote', 'witHint', 'witLoad', 'txAvg', 'txCover', 'txFail', 'txFailRate',
+      'witRows', 'witErr', 'witNote', 'witHint', 'witLoad', 'witHeadWeight', 'witHeadRounds',
+      'witSortWeight', 'witSortRounds', 'txAvg', 'txCover', 'txFail', 'txFailRate',
       'chart', 'actNote', 'actErr', 'actLoad', 'topActions', 'topSenders', 'topErrors',
       'agreeRows', 'agreeNote', 'agreeLoad', 'refreshBtn', 'rpcForm', 'rpcInput', 'rpcReset',
       'chainHint', 'spark'
@@ -962,6 +995,7 @@
         enabled: w.enabled === true,
         missedRounds: w.missedRounds,
         missedRoundsInARow: w.missedRoundsInARow,
+        verifiedRounds: w.verifiedRounds,
         lastRoundVerified: w.lastRoundVerified,
         lastBlockVerified: w.lastBlockVerified,
         domain: safeDomain(w.domain)
@@ -1616,6 +1650,51 @@
       return String(a.account || '').localeCompare(String(b.account || ''));
     }
 
+    function verifiedRoundsOf(row) {
+      var v = row && row.verifiedRounds;
+      if (v == null || v === '') return null;
+      var n = Number(v);
+      return isFinite(n) ? n : null;
+    }
+
+    function fmtVerifiedRounds(row) {
+      var n = verifiedRoundsOf(row);
+      return n == null ? '—' : String(n);
+    }
+
+    function cmpWitnessDisplay(a, b) {
+      if (witSortKey === 'rounds') {
+        var ra = verifiedRoundsOf(a);
+        var rb = verifiedRoundsOf(b);
+        if (ra == null && rb == null) return cmpWitness(a, b);
+        if (ra == null) return 1;
+        if (rb == null) return -1;
+        if (ra !== rb) return witSortDir === 'asc' ? (ra - rb) : (rb - ra);
+        return cmpWitness(a, b);
+      }
+      if (witSortDir === 'asc') {
+        var dw = weightOf(a) - weightOf(b);
+        if (dw !== 0) return dw;
+        return String(a.account || '').localeCompare(String(b.account || ''));
+      }
+      return cmpWitness(a, b);
+    }
+
+    function applyWitSortHeaders() {
+      if (els.witHeadWeight) els.witHeadWeight.setAttribute('aria-sort', witSortKey === 'weight' ? (witSortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+      if (els.witHeadRounds) els.witHeadRounds.setAttribute('aria-sort', witSortKey === 'rounds' ? (witSortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+    }
+
+    function setWitSort(key) {
+      if (witSortKey === key) witSortDir = witSortDir === 'desc' ? 'asc' : 'desc';
+      else {
+        witSortKey = key;
+        witSortDir = 'desc';
+      }
+      applyWitSortHeaders();
+      if (lastGood) renderWitnesses(lastGood.params, lastGood.witnesses, lastGood.schedule, lastGood.scheduleKnown);
+    }
+
     function renderWitnesses(params, rows, schedule, scheduleKnown) {
       if (!params || !Array.isArray(rows)) {
         setText(els.witActive, '—');
@@ -1626,7 +1705,7 @@
           els.witRows.textContent = '';
           var empty = document.createElement('tr');
           var td = document.createElement('td');
-          td.colSpan = 7;
+          td.colSpan = 8;
           td.className = 'loading';
           td.textContent = 'Witness data unavailable.';
           empty.appendChild(td);
@@ -1667,9 +1746,13 @@
         });
       }
 
-      var sorted = rows.slice().sort(cmpWitness);
+      applyWitSortHeaders();
+      var ranked = rows.slice().sort(cmpWitness);
+      var rankByAccount = Object.create(null);
+      ranked.forEach(function (w, i) { rankByAccount[String(w.account || '')] = i + 1; });
+      var sorted = rows.slice().sort(cmpWitnessDisplay);
       els.witRows.textContent = '';
-      sorted.forEach(function (w, i) {
+      sorted.forEach(function (w) {
         var account = String(w.account || '?');
         var tr = document.createElement('tr');
         if (params.currentWitness && account === String(params.currentWitness)) tr.className = 'wit-current';
@@ -1681,10 +1764,12 @@
         var weight = document.createElement('td');
         var en = document.createElement('td');
         var last = document.createElement('td');
+        var signed = document.createElement('td');
         var missed = document.createElement('td');
         rank.className = 'num';
         weight.className = 'num';
         last.className = 'num';
+        signed.className = 'num';
         missed.className = 'num';
         acct.className = 'acct';
 
@@ -1703,7 +1788,7 @@
         }
         role.className = roleClass;
 
-        setText(rank, i + 1);
+        setText(rank, rankByAccount[account] || '—');
         setText(acct, account);
         if (w.domain) acct.title = w.domain;
         setText(role, roleText);
@@ -1713,6 +1798,7 @@
         if (w.lastBlockVerified != null && w.lastBlockVerified !== '') {
           last.title = 'Last block ' + String(w.lastBlockVerified);
         }
+        setText(signed, fmtVerifiedRounds(w));
         var missText = w.missedRounds == null ? '—' : String(w.missedRounds);
         if (w.missedRoundsInARow != null && Number(w.missedRoundsInARow) > 0) {
           missText += ' (' + w.missedRoundsInARow + ' in a row)';
@@ -1722,6 +1808,7 @@
         tr.appendChild(rank);
         tr.appendChild(acct);
         tr.appendChild(role);
+        tr.appendChild(signed);
         tr.appendChild(weight);
         tr.appendChild(en);
         tr.appendChild(last);
@@ -2653,6 +2740,9 @@
       setText(els.rpcInUse, q.base || DEFAULT_RPC);
 
       els.refreshBtn.addEventListener('click', function () { refresh(true); });
+      if (els.witSortWeight) els.witSortWeight.addEventListener('click', function () { setWitSort('weight'); });
+      if (els.witSortRounds) els.witSortRounds.addEventListener('click', function () { setWitSort('rounds'); });
+      applyWitSortHeaders();
       els.rpcForm.addEventListener('submit', function (ev) {
         ev.preventDefault();
         var base = normalizeRpcBase(els.rpcInput.value);
