@@ -1,6 +1,6 @@
 # Hive Node Beacon
 
-Checked at **2027-01-02T08:55:24.365Z**  
+Checked at **2027-01-02T15:56:54.981Z**  
 Source: `hiveuprss.github.io/beacon`  
 Schema: `1`
 
@@ -19,40 +19,40 @@ Healthy nodes are listed first, then by ascending `ms`.
 
 | ok | ms | head | url | err |
 | --- | --- | --- | --- | --- |
-| true | 274 | 113058073 | https://api.hive.blog | — |
-| true | 296 | 113058073 | https://api.deathwing.me | — |
-| true | 344 | 113058073 | https://rpc.mahdiyari.info | — |
-| true | 362 | 113058073 | https://api.syncad.com | — |
-| true | 488 | 113058073 | https://techcoderx.com | — |
-| true | 623 | 113058073 | https://hiveapi.actifit.io | — |
-| true | 723 | 113058073 | https://api.openhive.network | — |
-| true | 816 | 113058073 | https://api.c0ff33a.uk | — |
-| true | 1149 | 113058073 | https://hive.atexoras.com:2096 | — |
-| false | 135 | — | https://hapi.ecency.com | ENOTFOUND |
-| false | 429 | — | https://rpc.ecency.com | ENOTFOUND |
-| false | 452 | — | https://api.pharesim.me | ENOTFOUND |
-| false | 475 | — | https://rpc.ausbit.dev | ENOTFOUND |
-| false | 852 | — | https://api.hive.blue | ECONNRESET |
-| false | 941 | — | https://hived.emre.sh | ERR_TLS_CERT_ALTNAME_INVALID |
-| false | 3493 | — | https://hive.roelandp.nl | http 500 |
+| true | 204 | 113066476 | https://api.hive.blog | — |
+| true | 237 | 113066476 | https://api.syncad.com | — |
+| true | 278 | 113066476 | https://api.deathwing.me | — |
+| true | 336 | 113066476 | https://rpc.mahdiyari.info | — |
+| true | 680 | 113066476 | https://hiveapi.actifit.io | — |
+| true | 766 | 113066476 | https://api.openhive.network | — |
+| true | 803 | 113066476 | https://hive.roelandp.nl | — |
+| true | 877 | 113066476 | https://api.c0ff33a.uk | — |
+| true | 935 | 113066476 | https://techcoderx.com | — |
+| true | 1180 | 113066476 | https://hive.atexoras.com:2096 | — |
+| false | 150 | — | https://hapi.ecency.com | ENOTFOUND |
+| false | 529 | — | https://rpc.ecency.com | ENOTFOUND |
+| false | 541 | — | https://rpc.ausbit.dev | ENOTFOUND |
+| false | 855 | — | https://api.pharesim.me | ENOTFOUND |
+| false | 999 | — | https://api.hive.blue | ECONNRESET |
+| false | 1341 | — | https://hived.emre.sh | ERR_TLS_CERT_ALTNAME_INVALID |
 | false | 8000 | — | https://hive-api.arcange.eu | timeout |
+| false | 8000 | — | https://hive-api.3speak.tv | timeout |
 | false | 8001 | — | https://anyx.io | timeout |
-| false | 8001 | — | https://hive-api.3speak.tv | timeout |
 
 ## Hive Engine
 
 | ok | ms | head | hive_ref | url | err |
 | --- | --- | --- | --- | --- | --- |
-| true | 699 | 65911202 | 113058070 | https://herpc.actifit.io | — |
-| true | 764 | 65911202 | 113058070 | https://enginerpc.com | — |
-| true | 831 | 65911202 | 113058070 | https://engine.hive.pizza | — |
-| true | 895 | 65911202 | 113058070 | https://api.hive-engine.com/rpc/ | — |
-| true | 907 | 65911202 | 113058070 | https://herpc.filoz.info | — |
-| true | 994 | 65911202 | 113058070 | https://herpc.liotes.com | — |
-| true | 1008 | 65911202 | 113058070 | https://herpc.dtools.dev | — |
-| true | 1082 | 65911202 | 113058070 | https://api.primersion.com | — |
-| true | 1122 | 65911202 | 113058070 | https://he.c0ff33a.uk | — |
-| true | 1269 | 65911202 | 113058070 | https://heapi.c0ff33a.uk | — |
-| true | 1308 | 65911202 | 113058070 | https://herpc.kanibot.com | — |
-| true | 1528 | 65911202 | 113058070 | https://he.atexoras.com:2083 | — |
-| false | 889 | — | — | https://api2.hive-engine.com/rpc/ | http 502 |
+| true | 759 | 65917717 | 113066473 | https://herpc.actifit.io | — |
+| true | 797 | 65917717 | 113066473 | https://enginerpc.com | — |
+| true | 859 | 65917717 | 113066473 | https://engine.hive.pizza | — |
+| true | 921 | 65917717 | 113066473 | https://api.hive-engine.com/rpc/ | — |
+| true | 940 | 65917717 | 113066473 | https://herpc.filoz.info | — |
+| true | 1016 | 65917717 | 113066473 | https://he.c0ff33a.uk | — |
+| true | 1022 | 65917717 | 113066473 | https://herpc.liotes.com | — |
+| true | 1188 | 65917717 | 113066473 | https://api.primersion.com | — |
+| true | 1199 | 65917717 | 113066473 | https://heapi.c0ff33a.uk | — |
+| true | 1447 | 65917718 | 113066475 | https://herpc.kanibot.com | — |
+| true | 1629 | 65917718 | 113066475 | https://he.atexoras.com:2083 | — |
+| false | 931 | — | — | https://api2.hive-engine.com/rpc/ | http 502 |
+| false | 1126 | — | — | https://herpc.dtools.dev | Assert Exception:api_itr != data._registered_apis.end(): Could not find API blockchain |
